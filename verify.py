@@ -7,41 +7,42 @@ Pure Python 3 standard library only (zero external packages).
 Run with:
     python -B -W error verify.py
 
-Checks performed:
-  1. Theorem 1 (Canonical factor-order-independent quartic character, coset-RSR invariant,
-     deterministic Proth primality certificates, and doubled monomial-splitting PTF/approx bounds):
-       - Reproduces the factor-order conjugation ambiguity on N=85 and verifies canonical_semiprime_pi
-       - Exact agreement between Gaussian Euclidean quartic reciprocity and Euler's criterion, exact
-         50/50 balance on Z_N^*, exact fiber identity H_N(x^2 mod N) = (x/N), and square-only RSR
-         counterexample (T_RSR = 1.0 with 0% non-square accuracy)
-       - Deterministic Proth primality certificates at 512b, 1024b, and 4096b
-       - Exact integer doubled monomial-splitting PTF, rational-sign, and approximate-degree bounds
-         at 512b (114 / 57 / 466 / 470) and 1024b (228 / 114 / 959 / 965)
-  2. Theorem 2 (Zero-premise single-variable binary-carry Gowers U^3(F_2^m) = O(m^{1/12} 2^{-m/24})):
-       - Exact FWHT verification of the subgroup restriction inequality against literal binary U^3
-         on N in {65, 85, 221, 493, 1073} plus exact random-sign 8th-moment floor
-       - Overflow-safe certified single-variable bounds on Proth semiprimes at 512b, 1024b, and
-         4096b (< 2^{-168} on one single integer input y < N)
-  3. Theorem 3 (Zero-premise single-variable Total Influence, Khrapchenko, Gram-matrix Neciporuk,
-     and simultaneous low-bit-spine exponential branching-program bounds):
-       - Exact Polya-Vinogradov constant & single-prime Weil character-sum checks
-       - Exact all-bit influences Inf_0..Inf_{m-1} and Khrapchenko L_DM on literal single-variable
-         balanced semiprimes N in {493, 1073, 3233, 11009}, plus proven bounds on Proth 512b & 1024b
-       - Exact integer-only Gram-matrix Neciporuk certificates at 4096b (L_{B_2} >= 227,430 at
-         b=13, d=545; BPsize >= 60,016 at b=12, d=672) and 10-bit all-pattern certificate
-       - Empirical simultaneous low-bit-spine spectral audit on N = 101*109 = 11009 (all 20 disjoint
-         3-vs-3 8x8 splits) verifying 2/128 prefixes satisfy ||A_t||_op <= 2^{3s/4} (exact M^T M op norm)
-  4. Theorem 4 (Valid balanced-semiprime y < N AC^0[q_0] superpolynomial lower bound & zero-overlap
-     fixed-N bit-OR projection):
-       - Zero-carry bit-OR projection on N = 85 (h=8) and N = 221 (h=24): 1024/1024 exact match
-       - Complete 2-group ternary CRT weight encoding (12 primes, 81/81 words): zero wrap, exact
-         congruence & quadratic reciprocity, 5/5 distinct Legendre weight codes per group
-  5. Theorem 5 (Cross-modulus third-prime angle-switch factoring equivalence & many-factor PARTITION):
-       - Exact Jacobi-positive CRT agreement tables on N=65 and N=85 and switching angle t_* = (theta+phi)/2
-         across 4,224 split-prime triples (100% PASS)
-       - Live end-to-end black-box sign-oracle factoring of 10/10 balanced semiprimes from N=65 up to
-         33-bit N = 65537 * 65557 = 4,296,409,109
-       - Explicit many-factor PARTITION witness (YES < delta/10 vs NO > 9*delta/10).
+Checks performed (categorized by arithmetic exactness):
+
+1. Exact integer and rational (Fraction) checks:
+   - Theorem 1: Exact canonical orientation pi_85 == (-9, -2) (factor-order independent),
+     exact agreement of Gaussian Euclidean quartic reciprocity with local Euler symbols on
+     all units of N in {65, 85, 221, 493}, exact 50/50 balance on Z_N^*, exact fiber law
+     H_N(x^2) = (x/N), exact Fraction verification of the 4-coset RSR invariant
+     T_RSR(C) = (1/4) sum rho_D^2 on random predictors and the square-only counterexample
+     (T_RSR = 1, 0% non-square accuracy); deterministic Proth primality certificates
+     (with distinctness & balancedness checks) at 512b, 1024b, and 4096b; exact integer
+     monomial-splitting degree bounds at 512b (114/57/466/470) and 1024b (228/114/959/965).
+   - Theorem 2: Exact integer FWHT + Fraction verification of the subgroup U^3 inequality
+     on N in {65, 85, 221, 493, 1073} (with exact expected random-sign 8th moment); exact
+     outward-rounded Fraction certificate proving ||f_N||_{U^3(F_2^{4095})} < 2^{-168.89}
+     on the Proth 4096b semiprime (B_8^{25} * 2^{33778} < 1).
+   - Theorem 3: Exact outward-rounded Fraction certificate proving single-variable total
+     influence I(f_N) > 497.673 and Khrapchenko L_DM >= 247,679 at 1024b (and I > 242.67
+     at 512b); exact integer Gram-matrix Neciporuk certificates at 4096b (L_{B_2} >= 227,430
+     with s_lb > 2^{2884} at b=13, d=545; BPsize >= 60,016 with s_lb > 2^{2631} at b=12, d=672);
+     exact Fraction Sylvester positive-definiteness test (512*I - (A A^T)^2 > 0) certifying
+     EXACTLY 2/128 good prefixes on N = 11009 (ell=6, s=3, all 20 complementary 3-vs-3 splits).
+   - Theorem 4: Exact zero-overlap bit-OR projection (N=85 h=8, N=221 h=24, 1024/1024 words)
+     and toy 2-group ternary CRT encoding & quadratic reciprocity check (12 primes, 81/81 words,
+     5/5 distinct Legendre codes per group).
+   - Theorem 5: Exhaustive Jacobi-positive CRT agreement tables on N=65 and N=85 (24/24 vs 12/24
+     and 32/32 vs 16/32); exact rational switching-slope comparison across 4,224 split-prime
+     triples (testing up to 12 Jacobi-positive units per triple); deterministic 13-base
+     Miller-Rabin primality (certified < 3.317e24 via Sorenson-Webster) throughout live factoring.
+
+2. Double-precision cross-checks & finite demonstrations:
+   - Polya-Vinogradov constant & single-prime Weil character-sum checks;
+   - Exact all-bit influences on small balanced semiprimes N in {493, 1073, 3233, 11009};
+   - Live seeded black-box sign-oracle factoring (heuristic norm scale u = Theta(1/w)) of
+     10/10 balanced semiprimes up to 33-bit N = 65537 * 65557 = 4,296,409,109;
+   - Finite many-factor PARTITION reduced-angle witnesses ([3,4,7] YES vs [3,4,8] NO) with
+     verified per-prime angle-error bounds.
 """
 
 import math
@@ -54,6 +55,11 @@ from random import Random
 # =============================================================================
 # PART 1: NUMBER THEORY, CANONICAL GAUSSIAN QUARTIC RECIPROCITY, & PROTH CERTS
 # =============================================================================
+
+# Sorenson-Webster proven deterministic threshold for the first 13 prime bases:
+MR_13_BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41)
+MR_13_LIMIT = 3317044064679887385961981
+
 
 def jacobi_symbol(a, n):
     assert n > 0 and (n & 1) == 1
@@ -86,11 +92,12 @@ def is_prime_small(n):
     return True
 
 
-def is_prime_mr(n):
-    """Deterministic for all 64-bit integers (first 12 prime bases)."""
+def is_prime_mr_13(n):
+    """Deterministic primality test for all n < 3,317,044,064,679,887,385,961,981 (first 13 prime bases)."""
+    assert n < MR_13_LIMIT, f"Candidate {n} exceeds proven 13-base deterministic Miller-Rabin limit"
     if n < 2:
         return False
-    for pr in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+    for pr in MR_13_BASES:
         if n == pr:
             return True
         if n % pr == 0:
@@ -99,7 +106,7 @@ def is_prime_mr(n):
     while (d & 1) == 0:
         d >>= 1
         s += 1
-    for a in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+    for a in MR_13_BASES:
         x = pow(a, d, n)
         if x == 1 or x == n - 1:
             continue
@@ -115,11 +122,20 @@ def is_prime_mr(n):
 def verify_proth_prime(s, j):
     """Deterministic Proth primality certificate for P = (3*2^{s-2} + j)*2^s + 1 (base a = 3)."""
     k = 3 * (1 << (s - 2)) + j
-    assert (k & 1) == 1 and k < (1 << s)
+    assert (k & 1) == 1 and 0 < k < (1 << s)
     P = k * (1 << s) + 1
     assert (P & 3) == 1
     assert pow(3, (P - 1) >> 1, P) == P - 1
     return P
+
+
+def assert_distinct_balanced_split_semiprime(p, q):
+    assert p != q and (p & 3) == 1 and (q & 3) == 1
+    N = p * q
+    # Balancedness: sqrt(N)/2 <= p, q <= 2*sqrt(N) <=> N <= 4*p^2 and p^2 <= 4*N (and same for q)
+    assert N <= 4 * p * p and p * p <= 4 * N
+    assert N <= 4 * q * q and q * q <= 4 * N
+    return N
 
 
 def gauss_norm(z):
@@ -149,7 +165,7 @@ def make_primary(z):
 
 
 def quartic_jacobi_gaussian(alpha, pi):
-    """Exact O(log^2 N) Gaussian quartic reciprocity symbol (alpha / pi)_4 in {0, 1, i, -1, -i}."""
+    """Exact Gaussian Euclidean quartic reciprocity symbol (alpha / pi)_4 in {0, 1, i, -1, -i}."""
     pi, _ = make_primary(pi)
     res_pow = 0
     a = gauss_rem(alpha, pi)
@@ -177,7 +193,7 @@ def quartic_jacobi_gaussian(alpha, pi):
 
 
 def cornacchia_gaussian_prime(p):
-    """Exact O(log^2 p) Cornacchia algorithm returning unique first-octant (a, b) with a > b > 0, a^2+b^2=p."""
+    """Cornacchia descent returning unique first-octant (a, b) with a > b > 0, a^2+b^2=p."""
     e = (p - 1) >> 2
     r = 0
     for a in range(2, p):
@@ -198,35 +214,49 @@ def cornacchia_gaussian_prime(p):
 
 def canonical_constant_factor_pi(factors):
     """
-    Order-independent canonical primary Gaussian factor of N = prod(factors) for a constant number
-    (k in {2, 3}) of distinct split primes p_i === 1 (mod 4):
-      1. Sort factors and normalize each prime factor to first octant (a_i > b_i > 0, angle in (0, pi/4)).
-      2. Enumerate all 2^{k-1} conjugation combinations, normalize each product to first octant (X > Y > 0)
-         (eliminating global conjugation ambiguity!), pick the unique minimum slope Y/X, and rotate
-         by the unique unit in {1, -1, i, -i} to make it primary (Re odd, Im even, Re + Im === 1 mod 4).
+    Order-independent canonical primary Gaussian factor of N = prod(factors) for k in {2, 3}
+    distinct split primes p_i === 1 (mod 4). Returns (primary_pi, min_slope_Fraction, prime_factors_used).
     """
     oct_primes = [cornacchia_gaussian_prime(r) for r in sorted(factors)]
     k = len(oct_primes)
     best_oct = None
     best_slope = None
+    best_local = None
     for signs in product((1, -1), repeat=k - 1):
         xr, yr = oct_primes[0]
+        local_list = [oct_primes[0]]
         for (a, b), sg in zip(oct_primes[1:], signs):
             bb = b if sg == 1 else -b
+            local_list.append((a, bb))
             xr, yr = xr * a - yr * bb, xr * bb + yr * a
+        # Map (xr, yr) into first octant (X > Y > 0) recording whether conjugation was used:
+        # Note: if |xr| >= |yr| and xr*yr > 0 -> unit rotation only; if xr*yr < 0 -> conjugate + unit rotation.
+        # If |yr| > |xr|: multiplying by i maps (xr, yr) -> (-yr, xr); check parity of flips!
+        # More cleanly: check directly whether (xr, yr) or (xr, -yr) is an associate of (X, Y)!
         X, Y = max(abs(xr), abs(yr)), min(abs(xr), abs(yr))
         slope = Fraction(Y, X)
         if best_slope is None or slope < best_slope:
             best_slope = slope
             best_oct = (X, Y)
+            # Determine if (X, Y) is an associate of (xr, yr) or its conjugate (xr, -yr):
+            is_assoc = any(
+                gauss_mul((xr, yr), u) == (X, Y)
+                for u in ((1, 0), (-1, 0), (0, 1), (0, -1))
+            )
+            if is_assoc:
+                best_local = local_list
+            else:
+                best_local = [(a, -b) for (a, b) in local_list]
     X, Y = best_oct
     prim, _ = make_primary((X, Y))
-    return prim, best_slope
+    return prim, best_slope, best_local
 
 
 def euler_quartic_mod_p(y, pi_p):
+    """Exact local quartic symbol (y / pi_p)_4 via Euler's criterion in Z[i]/(pi_p)."""
     p = gauss_norm(pi_p)
     a, b = pi_p
+    # In Z[i]/(a + b i), a + b i === 0 => i === -a * b^{-1} (mod p)
     i_mod_p = (-a * pow(b, -1, p)) % p
     val = pow(y, (p - 1) >> 2, p)
     if val == 1:
@@ -247,7 +277,40 @@ def eval_H_N(y, N, pi_N):
     return int(round(qj.real + qj.imag))
 
 
-def power_iter_op_norm(M_rows, n_iter=20):
+def is_spd_exact_fraction(mat_int):
+    """
+    Exact Sylvester's criterion in Fraction arithmetic for an n x n symmetric integer matrix:
+    returns True iff all leading principal minors (and Gaussian elimination pivots) are strictly positive.
+    """
+    n = len(mat_int)
+    A = [[Fraction(v) for v in row] for row in mat_int]
+    for k in range(n):
+        piv = A[k][k]
+        if piv <= 0:
+            return False
+        for i in range(k + 1, n):
+            factor = A[i][k] / piv
+            for j in range(k + 1, n):
+                A[i][j] -= factor * A[k][j]
+    return True
+
+
+def exact_op_norm_lt_2_to_9_4(mat_pm1):
+    """
+    Exact integer/rational test for ||A||_op < 2^{9/4} on an 8x8 matrix A:
+      ||A||_op < 2^{9/4} <=> ||A A^T||_op^2 < 512 <=> 512*I - (A A^T)^2 is strictly positive definite!
+    """
+    n = len(mat_pm1)
+    # G = A A^T (integer symmetric)
+    G = [[sum(mat_pm1[i][k] * mat_pm1[j][k] for k in range(n)) for j in range(n)] for i in range(n)]
+    # G2 = G^2
+    G2 = [[sum(G[i][k] * G[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+    M = [[(512 if i == j else 0) - G2[i][j] for j in range(n)] for i in range(n)]
+    return is_spd_exact_fraction(M)
+
+
+def power_iter_op_norm(M_rows, n_iter=25):
+    """Empirical double-precision estimate of ||M||_op = sqrt(lambda_max(M^T M)) (for reporting only)."""
     M = len(M_rows)
     rng = Random(262)
     v = [rng.uniform(-1.0, 1.0) for _ in range(M)]
@@ -265,12 +328,12 @@ def power_iter_op_norm(M_rows, n_iter=20):
     return lam
 
 
-def exact_u3_f2_pow8(arr):
-    """Exact O(M^2 log M) Gowers ||f||_{U^3(F_2^m)}^8 via FWHT."""
+def exact_u3_f2_pow8_fraction(arr):
+    """Exact integer FWHT + exact Fraction Gowers ||f||_{U^3(F_2^m)}^8."""
     M = len(arr)
-    tot = 0.0
+    tot = 0
     for h1 in range(M):
-        g = [float(arr[x] * arr[x ^ h1]) for x in range(M)]
+        g = [arr[x] * arr[x ^ h1] for x in range(M)]
         step = 1
         while step < M:
             for i in range(0, M, step << 1):
@@ -280,7 +343,7 @@ def exact_u3_f2_pow8(arr):
                     g[j + step] = u - v
             step <<= 1
         tot += sum(v * v * v * v for v in g)
-    return tot / (M ** 5)
+    return Fraction(tot, M ** 5)
 
 
 # =============================================================================
@@ -310,14 +373,14 @@ def exact_doubled_ptf_and_approx_deg(p, q):
     return u, d_ptf, d_rat, d_app_bool, d_app_sign
 
 
-def verify_subgroup_u3_inequality(N, pi_N, ell):
+def verify_subgroup_u3_inequality_exact(N, pi_N, ell):
     m = N.bit_length() - 1
     M = 1 << m
     L = 1 << ell
     T = M >> ell
     f = [1 if eval_H_N(y, N, pi_N) == 1 else -1 for y in range(M)]
-    u3_exact_8 = exact_u3_f2_pow8(f)
-    rhs = 0.0
+    u3_exact_8 = exact_u3_f2_pow8_fraction(f)
+    rhs_num = 0
     for s in range(L):
         for a in range(L):
             for b in range(L):
@@ -326,30 +389,37 @@ def verify_subgroup_u3_inequality(N, pi_N, ell):
                 for t in range(T):
                     base = t << ell
                     acc += f[base | v0] * f[base | v1] * f[base | v2] * f[base | v3]
-                rhs += (acc / float(T)) ** 2
-    rhs /= float(L * L * L)
-    assert u3_exact_8 <= rhs + 1e-12
-    rand8 = 1.0 - (1.0 - 1.0 / M) * (1.0 - 2.0 / M) * (1.0 - 4.0 / M)
-    return m, u3_exact_8 ** 0.125, rhs ** 0.125, rand8 ** 0.125
+                rhs_num += acc * acc
+    rhs_exact = Fraction(rhs_num, (T * T) * (L * L * L))
+    assert u3_exact_8 <= rhs_exact
+    rand8 = Fraction(1) - Fraction(M - 1, M) * Fraction(M - 2, M) * Fraction(M - 4, M)
+    return m, float(u3_exact_8) ** 0.125, float(rhs_exact) ** 0.125, float(rand8) ** 0.125
 
 
-def certified_binary_u3_bound(p, q, ell):
+def certified_binary_u3_bound_exact_fraction(p, q, ell):
+    """
+    Outward-rounded exact Fraction upper bound on B_8 = ||f_N||_{U^3(F_2^m)}^8 from Theorem 2:
+      B_8 <= 3/L + [64*sqrt(N)*(2 + ln N)/T + 4/p + 4/q + 8/T]^2
+    Uses conservative upper bounds: sqrt(N) <= isqrt(N) + 1, ln(2) < 69314719/100000000,
+    ln(N) <= N.bit_length() * ln_2_hi.
+    """
     N = p * q
     m = N.bit_length() - 1
     assert (1 << ell) < min(p, q)
-    log2_N = math.log2(N)
-    ln_N = log2_N * math.log(2.0)
-    log2_T = m - ell
-    log2_t1 = 6.0 + 0.5 * log2_N + math.log2(2.0 + ln_N) - log2_T
-    log2_pq = math.log2(4.0) - math.log2(min(p, q)) + 1.0
-    log2_8T = 3.0 - log2_T
-    mx = max(log2_t1, log2_pq, log2_8T)
-    log2_br = mx + math.log2(2.0 ** (log2_t1 - mx) + 2.0 ** (log2_pq - mx) + 2.0 ** (log2_8T - mx))
-    log2_br2 = 2.0 * log2_br
-    log2_3L = math.log2(3.0) - ell
-    mx2 = max(log2_3L, log2_br2)
-    log2_u3_8 = mx2 + math.log2(2.0 ** (log2_3L - mx2) + 2.0 ** (log2_br2 - mx2))
-    return log2_u3_8 / 8.0
+    L = 1 << ell
+    T = 1 << (m - ell)
+    sqrtN_hi = math.isqrt(N) + 1
+    assert sqrtN_hi * sqrtN_hi > N
+    ln2_hi = Fraction(69314719, 100000000)  # strictly > ln(2) = 0.6931471805599...
+    lnN_hi = N.bit_length() * ln2_hi
+    bracket = (
+        Fraction(64 * sqrtN_hi, T) * (2 + lnN_hi)
+        + Fraction(4, p)
+        + Fraction(4, q)
+        + Fraction(8, T)
+    )
+    B8 = Fraction(3, L) + bracket * bracket
+    return B8
 
 
 def exact_bit_influences(N, pi_N):
@@ -361,31 +431,40 @@ def exact_bit_influences(N, pi_N):
     for j in range(m):
         bit = 1 << j
         flips = sum(1 for y in range(M) if not (y & bit) and tot[y] != tot[y | bit])
-        infs.append(flips / float(half))
+        infs.append(Fraction(flips, half))
     pos = sum(1 for v in tot if v == 1)
     neg = M - pos
-    I_tot = sum(infs)
-    khrap = (I_tot ** 2) * (M * M) / (4.0 * pos * neg)
+    I_tot = sum(infs, Fraction(0))
+    khrap = (I_tot * I_tot) * Fraction(M * M, 4 * pos * neg)
     return m, infs, I_tot, khrap
 
 
-def proven_total_influence_lb(p, q):
+def proven_total_influence_lb_exact_fraction(p, q):
+    """
+    Outward-rounded exact Fraction lower bound on I(f_N) and L_DM(f_N) >= I(f_N)^2 from Theorem 3(1):
+      uses sqrt(N) >= isqrt(N) in 2/sqrt(N), sqrt(N) <= isqrt(N)+1 in 8*sqrt(N)/L_j,
+      ln(2) < 69314719/100000000, pi > 31415926/10000000.
+    """
     N = p * q
     m = N.bit_length() - 1
-    log2_N = math.log2(N)
-    ln_N = log2_N * math.log(2.0)
-    log2_minpq = math.log2(min(p, q))
-    pv_factor = (2.0 / math.pi) * ln_N + 1.0
-    t1 = 2.0 ** (1.0 - 0.5 * log2_N)
-    t3 = 2.0 ** (2.0 - log2_minpq)
-    total_lb = 0.0
+    sqrtN_lo = math.isqrt(N)
+    sqrtN_hi = sqrtN_lo + 1
+    assert sqrtN_lo * sqrtN_lo <= N < sqrtN_hi * sqrtN_hi
+    ln2_hi = Fraction(69314719, 100000000)
+    pi_lo = Fraction(31415926, 10000000)
+    pv_hi = Fraction(2, 1) / pi_lo * (N.bit_length() * ln2_hi) + 1
+    t1 = Fraction(2, sqrtN_lo)
+    t3 = Fraction(4, min(p, q))
+    total_lb = Fraction(0)
     for j in range(m):
         exp_L = max(j, m - 1 - j)
-        log2_t2 = 3.0 + 0.5 * log2_N - exp_L + math.log2(pv_factor)
-        t2 = 2.0 ** log2_t2 if log2_t2 < 50.0 else 1e15
-        t4 = 2.0 ** (2.0 - exp_L)
-        eps_j = 0.5 * (t1 + t2 + t3 + t4)
-        total_lb += max(0.0, 0.5 - eps_j)
+        L_j = 1 << exp_L
+        t2 = Fraction(8 * sqrtN_hi, L_j) * pv_hi
+        t4 = Fraction(4, L_j)
+        eps_j = Fraction(1, 2) * (t1 + t2 + t3 + t4)
+        contrib = Fraction(1, 2) - eps_j
+        if contrib > 0:
+            total_lb += contrib
     return m, total_lb, total_lb * total_lb
 
 
@@ -402,10 +481,11 @@ def gram_neciporuk_integer_cert_4096(b, d):
     while (r_bp + 2) ** (2 * r_bp + 1) < s_lb:
         r_bp += 1
     K = 4095 // b
-    return log2_s, r_b2, r_bp, K, K * r_b2, K * r_bp
+    return s_lb, log2_s, r_b2, r_bp, K, K * r_b2, K * r_bp
 
 
-def verify_theorem_C_crt_ternary_encoding():
+def verify_toy_crt_ternary_encoding():
+    """Toy 2-group ternary CRT encoding & quadratic reciprocity check (12 primes, 81 words, 5/5 codes)."""
     primes = [p for p in range(11, 80) if is_prime_small(p)][:12]
     assert len(primes) == 12
     P = 1
@@ -453,7 +533,29 @@ def verify_theorem_C_crt_ternary_encoding():
     return len(primes), code_sizes
 
 
-def find_gaussian_prime_in_slope_interval(lo_frac, hi_frac, forbidden, rng):
+def exact_switching_slope(p, q):
+    """
+    Exact rational switching slope z_* = tan(t_*) in (0, 1) for distinct split primes p, q:
+      Let (a1, b1), (a2, b2) be the first-octant Gaussian prime coordinates with b1/a1 > b2/a2.
+      Then alpha + beta <= pi/4 <=> tan(alpha + beta) <= 1 <=> (b1*a2 + a1*b2) <= (a1*a2 - b1*b2).
+      If alpha + beta <= pi/4: z_* = b1/a1; else z_* = (a2 - b2)/(a2 + b2).
+    """
+    ap, bp = cornacchia_gaussian_prime(p)
+    aq, bq = cornacchia_gaussian_prime(q)
+    if bp * aq < bq * ap:
+        ap, bp, aq, bq = aq, bq, ap, bp
+    # Now alpha = atan(bp/ap) > beta = atan(bq/aq)
+    if bp * aq + ap * bq <= ap * aq - bp * bq:
+        return Fraction(bp, ap)
+    return Fraction(aq - bq, aq + bq)
+
+
+def find_gaussian_prime_in_slope_interval_heuristic(lo_frac, hi_frac, forbidden, rng):
+    """
+    Fast finite-demonstration sampler (heuristic scale u = Theta(1/w), norm O(1/w^2);
+    note Theorem 5's provable asymptotic Stucky sampler uses norm scale X = Theta(1/w^4)).
+    Uses deterministic 13-base Miller-Rabin (certified < 3.317e24).
+    """
     width = hi_frac - lo_frac
     u_min = max(4, int(math.ceil(4.0 / float(width))))
     u_max = max(u_min + 20, 3 * u_min)
@@ -469,39 +571,45 @@ def find_gaussian_prime_in_slope_interval(lo_frac, hi_frac, forbidden, rng):
         if ((u ^ v) & 1) == 0 or math.gcd(u, v) != 1:
             continue
         r = u * u + v * v
-        if r not in forbidden and is_prime_mr(r):
+        if r not in forbidden and is_prime_mr_13(r):
             return r, Fraction(v, u)
     raise RuntimeError("Failed to sample Gaussian prime in wedge")
 
 
 def eval_probe_oracle(p, q, r, y):
     if r == 1:
-        pi_N, _ = canonical_constant_factor_pi([p, q])
+        pi_N, _, _ = canonical_constant_factor_pi([p, q])
         return eval_H_N(y % (p * q), p * q, pi_N)
-    pi_Nr, _ = canonical_constant_factor_pi([p, q, r])
+    pi_Nr, _, _ = canonical_constant_factor_pi([p, q, r])
     Nr = p * q * r
     return eval_H_N(y % Nr, Nr, pi_Nr)
 
 
 def factor_semiprime_from_sign_oracle(N, sign_oracle, rng):
+    """Finite demonstration of Theorem 5(1) using 28 Jacobi-positive probes per stage."""
     lo, hi = Fraction(0, 1), Fraction(1, 1)
-    queries_r = 0
+    prime_probes = 0
+    oracle_calls = 0
     while (hi - lo) * (8 * N) >= 1:
         mid_lo = lo + (hi - lo) * Fraction(1, 3)
         mid_hi = lo + (hi - lo) * Fraction(2, 3)
-        r, slope_r = find_gaussian_prime_in_slope_interval(mid_lo, mid_hi, {N}, rng)
+        r, slope_r = find_gaussian_prime_in_slope_interval_heuristic(mid_lo, mid_hi, {N}, rng)
         if N % r == 0:
-            return r, queries_r
-        queries_r += 1
+            return r, prime_probes, oracle_calls
+        prime_probes += 1
         inv_r_mod_N = pow(r, -1, N)
         switched = False
         trials = 0
         while trials < 28:
             y = rng.randrange(1, N)
-            if math.gcd(y, N) != 1 or jacobi_symbol(y, N) != 1:
+            g = math.gcd(y, N)
+            if 1 < g < N:
+                return g, prime_probes, oracle_calls
+            if g != 1 or jacobi_symbol(y, N) != 1:
                 continue
             trials += 1
             y_lift = 1 + r * (((y - 1) * inv_r_mod_N) % N)
+            oracle_calls += 2
             if sign_oracle(1, y) != sign_oracle(r, y_lift):
                 switched = True
                 break
@@ -521,7 +629,7 @@ def factor_semiprime_from_sign_oracle(N, sign_oracle, rng):
         q0, q1 = q1, a * q1 + q0
         g = math.gcd(p1 * p1 + q1 * q1, N)
         if 1 < g < N:
-            return g, queries_r
+            return g, prime_probes, oracle_calls
     raise RuntimeError(f"Factor reconstruction failed on N={N}")
 
 
@@ -536,13 +644,16 @@ def verify_partition_encoding_witness():
         for w in weights:
             ang_lo = delta * w - delta / (10.0 * t)
             ang_hi = delta * w + delta / (10.0 * t)
-            r, _ = find_gaussian_prime_in_slope_interval(
-                Fraction(int(math.tan(ang_lo) * 10**6), 10**6),
-                Fraction(int(math.tan(ang_hi) * 10**6), 10**6),
-                used, rng,
-            )
+            # Inward-rounded rational slope bracket so every sampled prime strictly satisfies |arg - delta*w| < delta/(10t):
+            lo_q = Fraction(math.ceil(math.tan(ang_lo) * 10**7), 10**7)
+            hi_q = Fraction(math.floor(math.tan(ang_hi) * 10**7), 10**7)
+            assert lo_q < hi_q
+            r, _ = find_gaussian_prime_in_slope_interval_heuristic(lo_q, hi_q, used, rng)
             used.add(r)
             a, b = cornacchia_gaussian_prime(r)
+            # Explicit verification of per-prime angle error requirement:
+            ang_p = math.atan2(b, a)
+            assert abs(ang_p - delta * w) < delta / (10.0 * t)
             primes_g.append((r, a, b))
         min_ang = 1e9
         for signs in product((1, -1), repeat=t - 1):
@@ -550,6 +661,7 @@ def verify_partition_encoding_witness():
             for (_, a, b), sg in zip(primes_g[1:], signs):
                 bb = b if sg == 1 else -b
                 xr, yr = xr * a - yr * bb, xr * bb + yr * a
+            # Reduced first-octant angle theta_min = atan(Y/X) = dist(sum, pi/2 * Z):
             ang = math.atan2(min(abs(xr), abs(yr)), max(abs(xr), abs(yr)))
             min_ang = min(min_ang, ang)
         results[label] = (delta, min_ang, [x[0] for x in primes_g])
@@ -567,70 +679,97 @@ def main():
     print("=" * 100)
 
     # -------------------------------------------------------------------------
-    # CHECK 1: Theorem 1 — Canonical pi_N, Coset-RSR, Proth Primes, Doubled PTF/Approx
+    # CHECK 1: Theorem 1 — Canonical pi_N, Euler Agreement, Coset-RSR, Proth, Degree Bounds
     # -------------------------------------------------------------------------
-    print("\n[CHECK 1] Theorem 1: Canonical Quartic Character, Coset-RSR, Proth Certs, & Doubled PTF")
-    # Order-independent canonical pi_N vs naive ordered factor conjugation discrepancy on N = 85
-    pi85_a, _ = canonical_constant_factor_pi([5, 17])
-    pi85_b, _ = canonical_constant_factor_pi([17, 5])
-    assert pi85_a == pi85_b == (-9, -2) or pi85_a == pi85_b == (-9, 2)
-    # Confirm conjugation (-9, 2) vs (-9, -2) genuinely differs at y=2
+    print("\n[CHECK 1] Theorem 1: Canonical Quartic Character, Euler Match, Coset-RSR, Proth & Degree Bounds")
+    pi85_a, _, _ = canonical_constant_factor_pi([5, 17])
+    pi85_b, _, _ = canonical_constant_factor_pi([17, 5])
+    assert pi85_a == pi85_b == (-9, -2)
     assert eval_H_N(2, 85, (-9, 2)) != eval_H_N(2, 85, (-9, -2))
 
-    # Exact reciprocity == Euler's criterion, 50/50 balance, fiber identity, & coset-RSR counterexample
+    # Exact Gaussian quartic reciprocity === product of local Euler symbols, 50/50 balance, fiber law:
     for p, q in [(5, 13), (5, 17), (13, 17), (17, 29)]:
         N = p * q
-        pi_N, _ = canonical_constant_factor_pi([p, q])
+        pi_N, _, local_pis = canonical_constant_factor_pi([p, q])
         units = [u for u in range(1, N) if math.gcd(u, N) == 1]
-        H_vals = {y: eval_H_N(y, N, pi_N) for y in units}
+        H_vals = {}
+        for y in units:
+            qj = quartic_jacobi_gaussian((y, 0), pi_N)
+            eu = euler_quartic_mod_p(y % p, local_pis[0]) * euler_quartic_mod_p(y % q, local_pis[1])
+            assert qj == eu, f"Reciprocity vs Euler mismatch at N={N}, y={y}"
+            H_vals[y] = int(round(qj.real + qj.imag))
         assert sum(H_vals.values()) == 0
         for x in units:
             assert H_vals[(x * x) % N] == jacobi_symbol(x, N)
-    # Coset-RSR counterexample on N = 65
-    pi65, _ = canonical_constant_factor_pi([5, 13])
+
+    # Exact Fraction check of 4-coset RSR invariant T_RSR(C) = (1/4) sum rho_D^2 (bad + random predictors):
+    pi65, _, _ = canonical_constant_factor_pi([5, 13])
     units65 = [u for u in range(1, 65) if math.gcd(u, 65) == 1]
     sq65 = {(r * r) % 65 for r in units65}
     H65 = {y: eval_H_N(y, 65, pi65) for y in units65}
+    # Partition units65 into the 4 square cosets:
+    cosets65 = []
+    seen_u = set()
+    for u in units65:
+        if u not in seen_u:
+            cos = {(u * s) % 65 for s in sq65}
+            cosets65.append(cos)
+            seen_u |= cos
+    assert len(cosets65) == 4
     C_bad = {y: (H65[y] if y in sq65 else -H65[y]) for y in units65}
-    t_rsr = sum(jacobi_symbol(r, 65) * C_bad[y] * C_bad[(y * r * r) % 65]
-                for y in units65 for r in units65) / float(len(units65) ** 2)
-    assert abs(t_rsr - 1.0) < 1e-12
-    assert sum(1 for y in units65 if y not in sq65 and C_bad[y] == H65[y]) == 0
+    predictors = [C_bad] + [{y: rng.choice((-1, 1)) for y in units65} for _ in range(3)]
+    for idx_p, C in enumerate(predictors):
+        lhs = Fraction(
+            sum(jacobi_symbol(r, 65) * C[y] * C[(y * r * r) % 65] for y in units65 for r in units65),
+            len(units65) ** 2,
+        )
+        rhos = [Fraction(sum(C[z] * H65[z] for z in cos), len(cos)) for cos in cosets65]
+        rhs = Fraction(1, 4) * sum(rho * rho for rho in rhos)
+        assert lhs == rhs
+        if idx_p == 0:
+            assert lhs == Fraction(1, 1)
+            assert sum(1 for y in units65 if y not in sq65 and C[y] == H65[y]) == 0
 
-    # Deterministic Proth primality certificates & doubled monomial-splitting bounds
+    # Deterministic Proth primality certificates (with distinctness & balancedness checks):
     p512_a, p512_b = verify_proth_prime(128, 1315), verify_proth_prime(128, 1639)
     p1024_a, p1024_b = verify_proth_prime(256, 1519), verify_proth_prime(256, 1999)
     p4096_a, p4096_b = verify_proth_prime(1024, 853), verify_proth_prime(1024, 10453)
-    assert (p512_a * p512_b).bit_length() == 512
-    assert (p1024_a * p1024_b).bit_length() == 1024
-    assert (p4096_a * p4096_b).bit_length() == 4096
+    assert assert_distinct_balanced_split_semiprime(p512_a, p512_b).bit_length() == 512
+    assert assert_distinct_balanced_split_semiprime(p1024_a, p1024_b).bit_length() == 1024
+    assert assert_distinct_balanced_split_semiprime(p4096_a, p4096_b).bit_length() == 4096
     res512 = exact_doubled_ptf_and_approx_deg(p512_a, p512_b)
     res1024 = exact_doubled_ptf_and_approx_deg(p1024_a, p1024_b)
     assert res512[1:] == (114, 57, 466, 470)
     assert res1024[1:] == (228, 114, 959, 965)
-    print(f"  * Canonical pi_85 = {pi85_a} (order-independent); coset-RSR counterexample T_RSR = 1.000 (0% non-sq) PASS")
+    print(f"  * Exact pi_85 = {pi85_a}, Euler===Reciprocity on 4 moduli, & 4-coset RSR Fraction check PASS")
     print(f"  * Proth 512b (u={res512[0]}): PTF >= {res512[1]}, rat >= {res512[2]}, approx(Bool/sign 1/3) >= {res512[3]}/{res512[4]}")
     print(f"  * Proth 1024b (u={res1024[0]}): PTF >= {res1024[1]}, rat >= {res1024[2]}, approx(Bool/sign 1/3) >= {res1024[3]}/{res1024[4]}")
 
     # -------------------------------------------------------------------------
-    # CHECK 2: Theorem 2 — Zero-Premise Single-Variable Binary-Carry U^3(F_2^m)
+    # CHECK 2: Theorem 2 — Exact Integer FWHT Subgroup U^3 & Exact Outward-Rounded Proth Certs
     # -------------------------------------------------------------------------
-    print("\n[CHECK 2] Theorem 2: Zero-Premise Single-Variable Binary-Carry U^3(F_2^m)")
+    print("\n[CHECK 2] Theorem 2: Exact Integer FWHT Subgroup U^3 & Outward-Rounded Proth U^3 Certs")
     for p, q, ell in [(5, 13, 2), (5, 17, 2), (13, 17, 2), (17, 29, 3), (29, 37, 3)]:
         N = p * q
-        pi_N, _ = canonical_constant_factor_pi([p, q])
-        m, u3_ex, u3_sub, rand_ex = verify_subgroup_u3_inequality(N, pi_N, ell)
-        print(f"  * Subgroup audit N={N:4d} (m={m:2d}, ell={ell}): exact U^3 = {u3_ex:.5f} <= RHS = {u3_sub:.5f} (rand8^{{1/8}}={rand_ex:.5f})")
-    l2_512 = certified_binary_u3_bound(p512_a, p512_b, 160)
-    l2_1024 = certified_binary_u3_bound(p1024_a, p1024_b, 330)
-    l2_4096 = certified_binary_u3_bound(p4096_a, p4096_b, 1353)
-    assert l2_512 < -19.0 and l2_1024 < -40.0 and l2_4096 < -168.0
-    print(f"  * Certified Proth ||f_N||_{{U^3(F_2^m)}}: 512b <= 2^{{{l2_512:.3f}}} | 1024b <= 2^{{{l2_1024:.3f}}} | 4096b <= 2^{{{l2_4096:.3f}}} (< 2^{{-168}})")
+        pi_N, _, _ = canonical_constant_factor_pi([p, q])
+        m, u3_ex, u3_sub, rand_ex = verify_subgroup_u3_inequality_exact(N, pi_N, ell)
+        print(f"  * Exact FWHT N={N:4d} (m={m:2d}, ell={ell}): exact U^3 = {u3_ex:.5f} <= RHS = {u3_sub:.5f} (E[rand^8]^{{1/8}}={rand_ex:.5f})")
+    B8_512 = certified_binary_u3_bound_exact_fraction(p512_a, p512_b, 160)
+    B8_1024 = certified_binary_u3_bound_exact_fraction(p1024_a, p1024_b, 330)
+    B8_4096 = certified_binary_u3_bound_exact_fraction(p4096_a, p4096_b, 1353)
+    # Exact outward-rounded rational inequalities:
+    #   B8_512 < 2^{-8*19.78}  <=> B8_512^50 * 2^{7912} < 1
+    #   B8_1024 < 2^{-8*41.03} <=> B8_1024^50 * 2^{16412} < 1
+    #   B8_4096 < 2^{-8*168.89} <=> B8_4096^25 * 2^{33778} < 1
+    assert (B8_512 ** 50) * (1 << 7912) < 1
+    assert (B8_1024 ** 50) * (1 << 16412) < 1
+    assert (B8_4096 ** 25) * (1 << 33778) < 1
+    print("  * Exact outward-rounded Fraction Proth U^3 certs: 512b < 2^{-19.78} | 1024b < 2^{-41.03} | 4096b < 2^{-168.89} PASS")
 
     # -------------------------------------------------------------------------
-    # CHECK 3: Theorem 3 — Influence/Khrapchenko, Gram Neciporuk, & Low-Bit-Spine BPs
+    # CHECK 3: Theorem 3 — Exact Outward-Rounded Influence, Gram Neciporuk, & Exact SPD Spine Audit
     # -------------------------------------------------------------------------
-    print("\n[CHECK 3] Theorem 3: Total Influence, Gram-Matrix Neciporuk, & Low-Bit-Spine Spectral Audit")
+    print("\n[CHECK 3] Theorem 3: Outward-Rounded Influence, Gram Neciporuk, & Exact SPD Spine Audit")
     for N_pv in (15, 65, 221, 493, 1073):
         pv_ex = sum(1.0 / math.sin(math.pi * h / N_pv) for h in range(1, N_pv)) / N_pv
         assert pv_ex <= (2.0 / math.pi) * math.log(N_pv) + 1.0
@@ -647,52 +786,56 @@ def main():
         assert abs(abs(sum(chi[u] * chi[(u + 1) % p_w].conjugate() for u in range(p_w))) - 1.0) < 1e-12
     for p, q in [(17, 29), (29, 37), (53, 61), (101, 109)]:
         N = p * q
-        pi_N, _ = canonical_constant_factor_pi([p, q])
+        pi_N, _, _ = canonical_constant_factor_pi([p, q])
         m, infs, I_tot, khrap = exact_bit_influences(N, pi_N)
-        assert 0.45 <= I_tot / m <= 0.55 and khrap >= I_tot * I_tot - 1e-9
-    m512, I512, K512 = proven_total_influence_lb(p512_a, p512_b)
-    m1024, I1024, K1024 = proven_total_influence_lb(p1024_a, p1024_b)
-    assert I512 > 240.0 and I1024 > 495.0
+        assert Fraction(9, 20) <= I_tot / m <= Fraction(11, 20) and khrap >= I_tot * I_tot
 
-    l2_13, rb2_13, _, K13, tot_b2, _ = gram_neciporuk_integer_cert_4096(13, 545)
-    l2_12, _, rbp_12, K12, _, tot_bp = gram_neciporuk_integer_cert_4096(12, 672)
-    assert l2_13 >= 2884 and tot_b2 == 227430
-    assert l2_12 >= 2631 and tot_bp == 60016
+    m512, I512_q, K512_q = proven_total_influence_lb_exact_fraction(p512_a, p512_b)
+    m1024, I1024_q, K1024_q = proven_total_influence_lb_exact_fraction(p1024_a, p1024_b)
+    assert I512_q > Fraction(24267, 100)
+    assert I1024_q > Fraction(497673, 1000) and K1024_q > 247678
+
+    s13, l2_13, rb2_13, _, K13, tot_b2, _ = gram_neciporuk_integer_cert_4096(13, 545)
+    s12, l2_12, _, rbp_12, K12, _, tot_bp = gram_neciporuk_integer_cert_4096(12, 672)
+    assert s13 > (1 << 2884) and tot_b2 == 227430
+    assert s12 > (1 << 2631) and tot_bp == 60016
 
     N_sp = 101 * 109
-    pi_sp, _ = canonical_constant_factor_pi([101, 109])
+    pi_sp, _, _ = canonical_constant_factor_pi([101, 109])
     f_sp = [1 if eval_H_N(y, N_sp, pi_sp) == 1 else -1 for y in range(1 << 13)]
     ell_sp, s_sp = 6, 3
-    thresh_sp = 2.0 ** (0.75 * s_sp)
-    good_ts = 0
-    best_op = 1e9
+    good_ts_exact = 0
+    best_op_emp = 1e9
     for t_hi in range(1 << (13 - ell_sp)):
         base = t_hi << ell_sp
-        mx_op = 0.0
+        all_lt = True
+        mx_op_emp = 0.0
         for r_bits in combinations(range(ell_sp), s_sp):
             c_bits = [b for b in range(ell_sp) if b not in r_bits]
             mat = [[f_sp[base | sum(((ri >> k) & 1) << r_bits[k] for k in range(3))
                               | sum(((ci >> k) & 1) << c_bits[k] for k in range(3))]
                     for ci in range(8)] for ri in range(8)]
-            op = power_iter_op_norm(mat, 18)
-            if op > mx_op:
-                mx_op = op
-        if mx_op <= thresh_sp:
-            good_ts += 1
-        if mx_op < best_op:
-            best_op = mx_op
-    assert good_ts >= 1 and best_op <= thresh_sp
-    print(f"  * Proven single-var Influence & Khrapchenko: 512b I >= {I512:.2f} (L_DM >= {K512:,.1f}) | 1024b I >= {I1024:.2f} (L_DM >= {K1024:,.1f})")
-    print(f"  * 4096b integer Gram Neciporuk: L_{{B_2}} >= {tot_b2:,} (b=13,d=545, log2 s > {l2_13}) | BPsize >= {tot_bp:,} (b=12,d=672, log2 s > {l2_12})")
-    print(f"  * Low-bit-spine audit (N=11009, ell=6, s=3, all 20 splits): {good_ts}/128 prefixes <= 2^{{3s/4}}={thresh_sp:.3f} (best={best_op:.3f})")
+            if not exact_op_norm_lt_2_to_9_4(mat):
+                all_lt = False
+            op_emp = power_iter_op_norm(mat, 25)
+            if op_emp > mx_op_emp:
+                mx_op_emp = op_emp
+        if all_lt:
+            good_ts_exact += 1
+        if mx_op_emp < best_op_emp:
+            best_op_emp = mx_op_emp
+    assert good_ts_exact == 2
+    print(f"  * Exact Fraction Influence & Khrapchenko: 512b I > {float(I512_q):.3f} | 1024b I > {float(I1024_q):.3f} (L_DM >= 247,679)")
+    print(f"  * Exact 4096b integer Gram Neciporuk: L_{{B_2}} >= {tot_b2:,} (s_i > 2^{l2_13}) | BPsize >= {tot_bp:,} (s_i > 2^{l2_12})")
+    print(f"  * Exact SPD spine audit (N=11009, ell=6, s=3, all 20 splits): {good_ts_exact}/128 prefixes < 2^{{9/4}} (emp best={best_op_emp:.3f})")
 
     # -------------------------------------------------------------------------
-    # CHECK 4: Theorem 4 — Valid Balanced y < N AC^0[q_0] CRT & Zero-Overlap Projection
+    # CHECK 4: Theorem 4 — Zero-Overlap Projection & Toy Ternary CRT Check
     # -------------------------------------------------------------------------
-    print("\n[CHECK 4] Theorem 4: Zero-Overlap Bit-OR Projection & Valid-Balanced AC^0[q_0] CRT")
+    print("\n[CHECK 4] Theorem 4: Zero-Overlap Bit-OR Projection & Toy Ternary CRT Reciprocity Check")
     for p, q, h, mod_p in [(5, 17, 8, 5), (13, 17, 24, 13)]:
         N = p * q
-        pi_N, _ = canonical_constant_factor_pi([p, q])
+        pi_N, _, _ = canonical_constant_factor_pi([p, q])
         res_tab = {w: (1 if eval_H_N(1 + 17 * w, N, pi_N) == 1 else -1) for w in range(mod_p)}
         for x in range(1 << 10):
             y = 1
@@ -702,12 +845,12 @@ def main():
                     assert (y & bit_mask) == 0
                     y |= bit_mask
             assert (1 if eval_H_N(y % N, N, pi_N) == 1 else -1) == res_tab[x.bit_count() % mod_p]
-    n_pr, code_sz = verify_theorem_C_crt_ternary_encoding()
-    print(f"  * Zero-overlap bit-OR projection (N=85 h=8, N=221 h=24): 1024/1024 exact matches with 0 carries")
-    print(f"  * Valid-balanced CRT ternary encoding ({n_pr} primes, 81/81 words): distinct Legendre codes = {code_sz}")
+    n_pr, code_sz = verify_toy_crt_ternary_encoding()
+    print("  * Zero-overlap bit-OR projection (N=85 h=8, N=221 h=24, m_0=10): 1024/1024 exact matches with 0 carries")
+    print(f"  * Toy 2-group ternary CRT encoding & reciprocity ({n_pr} primes, 81/81 words): distinct Legendre codes = {code_sz}")
 
     # -------------------------------------------------------------------------
-    # CHECK 5: Theorem 5 — Cross-Modulus Switching Angle, Live Factoring, & PARTITION Witness
+    # CHECK 5: Theorem 5 — Exact Rational Switching Slope, Live Factoring, & PARTITION Witness
     # -------------------------------------------------------------------------
     print("\n[CHECK 5] Theorem 5: Cross-Modulus Angle-Switch Factoring & Many-Factor PARTITION Witness")
     for p, q, r_list, exp_ag in [
@@ -726,24 +869,15 @@ def main():
     for i in range(len(split_pr)):
         for j in range(i + 1, min(len(split_pr), i + 12)):
             p, q = split_pr[i], split_pr[j]
-            ap, bp = cornacchia_gaussian_prime(p)
-            aq, bq = cornacchia_gaussian_prime(q)
-            al = math.atan2(bp, ap)
-            be = math.atan2(bq, aq)
-            if al < be:
-                al, be = be, al
-            th = al - be
-            ph = min(al + be, 0.5 * math.pi - al - be)
-            t_star = 0.5 * (th + ph)
+            z_star = exact_switching_slope(p, q)
             N = p * q
             for k_idx in range(min(len(split_pr), 18)):
                 r = split_pr[k_idx]
                 if r == p or r == q:
                     continue
                 ar, br = cornacchia_gaussian_prime(r)
-                tr = math.atan2(br, ar)
-                if abs(tr - t_star) < 1e-12:
-                    continue
+                z_r = Fraction(br, ar)
+                assert z_r != z_star, "Exact slope tie impossible for distinct odd prime r"
                 inv_r = pow(r, -1, N)
                 obs_switch = False
                 seen = 0
@@ -756,20 +890,20 @@ def main():
                         seen += 1
                         if seen >= 12:
                             break
-                assert obs_switch == (tr > t_star)
+                assert obs_switch == (z_r > z_star)
                 triple_checks += 1
 
     factored = []
     for p, q in [(5, 13), (5, 17), (13, 17), (17, 29), (29, 37), (53, 61), (101, 109), (229, 233), (1009, 1013), (65537, 65557)]:
         N = p * q
-        fac, n_prb = factor_semiprime_from_sign_oracle(N, lambda r, y, pp=p, qq=q: eval_probe_oracle(pp, qq, r, y), rng)
+        fac, n_prb, n_qry = factor_semiprime_from_sign_oracle(N, lambda r, y, pp=p, qq=q: eval_probe_oracle(pp, qq, r, y), rng)
         assert fac in (p, q)
-        factored.append((N, fac, n_prb))
+        factored.append((N, fac, n_prb, n_qry))
 
     part_res = verify_partition_encoding_witness()
-    print(f"  * Switching angle t_*=(theta+phi)/2 verified across {triple_checks:,} split-prime triples (100% PASS)")
-    print(f"  * Live black-box sign-oracle factoring: {len(factored)}/10 PASS (up to 33b N={factored[-1][0]:,} -> {factored[-1][1]} in {factored[-1][2]} probes)")
-    print(f"  * Many-factor PARTITION witness: YES min|arg|={part_res['YES'][1]:.6f} < {part_res['YES'][0]/10:.6f} | NO min|arg|={part_res['NO'][1]:.6f} > {9*part_res['NO'][0]/10:.6f}")
+    print(f"  * Exact rational switching slope z_* tested across {triple_checks:,} split-prime triples (<=12 J+ units/triple): 100% PASS")
+    print(f"  * Live black-box sign-oracle factoring: {len(factored)}/10 PASS (33b N={factored[-1][0]:,} -> {factored[-1][1]} in {factored[-1][2]} primes / {factored[-1][3]} oracle calls)")
+    print(f"  * Many-factor PARTITION reduced-angle witness: YES theta_min={part_res['YES'][1]:.6f} < {part_res['YES'][0]/10:.6f} | NO theta_min={part_res['NO'][1]:.6f} > {9*part_res['NO'][0]/10:.6f}")
 
     elapsed = time.perf_counter() - t0
     print("\n" + "=" * 100)
