@@ -27,7 +27,7 @@ python -B -W error verify.py
 
 `verify.py` separates checks explicitly into (1) exact integer / `Fraction` checks (including exact Euler-vs-reciprocity agreement, exact outward-rounded `Fraction` $U^3$ and influence certificates, exact Sylvester SPD test `512*I - (A A^T)^2 > 0` for the $N=11009$ spine audit, exact rational switching slopes, and deterministic 13-base Miller–Rabin `< 3.317e24`) and (2) double-precision cross-checks and finite demonstrations (toy ternary CRT check, live 33-bit factoring demo, and finite `PARTITION` witnesses).
 
-To rebuild `manuscript.pdf` deterministically with Tectonic 0.17.0 using its default TeXLive 2022.0 bundle (`SOURCE_DATE_EPOCH=1796688000`; SHA-256 `08DDF3575DB71C581B5534FBD65AF3B9FE9CDD63D0E29C28AF35FC989EA49E7D`, reproducible bit-for-bit on the same TeX bundle):
+To rebuild `manuscript.pdf` deterministically with Tectonic 0.17.0 using its default TeXLive 2022.0 bundle (`SOURCE_DATE_EPOCH=1796688000`; SHA-256 `CCDDAA780C9D0F4AA75D6E8629EAA2191B6BF8F642DB991924613D24C535F855`, reproducible bit-for-bit on the same TeX bundle):
 
 ```bash
 SOURCE_DATE_EPOCH=1796688000 tectonic manuscript.tex

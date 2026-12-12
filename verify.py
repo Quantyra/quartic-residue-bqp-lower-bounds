@@ -193,7 +193,11 @@ def quartic_jacobi_gaussian(alpha, pi):
 
 
 def cornacchia_gaussian_prime(p):
-    """Cornacchia descent returning unique first-octant (a, b) with a > b > 0, a^2+b^2=p."""
+    """
+    Finite-demonstration Cornacchia helper returning unique first-octant (a, b) with
+    a > b > 0, a^2+b^2=p. Uses sequential search for sqrt(-1) mod p on small primes;
+    note Section 1's asymptotic BQP algorithm uses randomized nonresidue search.
+    """
     e = (p - 1) >> 2
     r = 0
     for a in range(2, p):
@@ -633,40 +637,62 @@ def factor_semiprime_from_sign_oracle(N, sign_oracle, rng):
     raise RuntimeError(f"Factor reconstruction failed on N={N}")
 
 
+def arctan_rational_interval(q_frac, n_terms=10):
+    """
+    Exact outward-rounded rational interval [lo, hi] containing arctan(q_frac) for 0 < q_frac < 1,
+    using the alternating Gregory-Leibniz series sum_{k=0}^{m} (-1)^k q^{2k+1}/(2k+1).
+    """
+    assert Fraction(0) < q_frac < Fraction(1)
+    s = Fraction(0)
+    q2 = q_frac * q_frac
+    p_num = q_frac
+    prev = Fraction(0)
+    for k in range(2 * n_terms):
+        term = p_num / (2 * k + 1)
+        prev = s
+        s = s + term if (k % 2 == 0) else s - term
+        p_num *= q2
+    return (min(prev, s), max(prev, s))
+
+
 def verify_partition_encoding_witness():
     rng = Random(20261218)
     results = {}
     for label, weights in [("YES", [3, 4, 7]), ("NO", [3, 4, 8])]:
         t = len(weights)
-        delta = 1.0 / (8.0 * sum(weights))
+        delta_q = Fraction(1, 8 * sum(weights))
+        tol_q = delta_q / (10 * t)
+        delta = float(delta_q)
         primes_g = []
         used = set()
         for w in weights:
-            ang_lo = delta * w - delta / (10.0 * t)
-            ang_hi = delta * w + delta / (10.0 * t)
-            # Inward-rounded rational slope bracket so every sampled prime strictly satisfies |arg - delta*w| < delta/(10t):
+            ang_lo = float(delta_q * w - tol_q)
+            ang_hi = float(delta_q * w + tol_q)
             lo_q = Fraction(math.ceil(math.tan(ang_lo) * 10**7), 10**7)
             hi_q = Fraction(math.floor(math.tan(ang_hi) * 10**7), 10**7)
             assert lo_q < hi_q
             r, _ = find_gaussian_prime_in_slope_interval_heuristic(lo_q, hi_q, used, rng)
             used.add(r)
             a, b = cornacchia_gaussian_prime(r)
-            # Explicit verification of per-prime angle error requirement:
-            ang_p = math.atan2(b, a)
-            assert abs(ang_p - delta * w) < delta / (10.0 * t)
+            # Outward-rounded exact rational interval certification of |arctan(b/a) - delta*w| < delta/(10t):
+            a_lo, a_hi = arctan_rational_interval(Fraction(b, a), n_terms=10)
+            assert delta_q * w - tol_q < a_lo and a_hi < delta_q * w + tol_q
             primes_g.append((r, a, b))
-        min_ang = 1e9
+        best_slope_q = None
         for signs in product((1, -1), repeat=t - 1):
             xr, yr = primes_g[0][1], primes_g[0][2]
             for (_, a, b), sg in zip(primes_g[1:], signs):
                 bb = b if sg == 1 else -b
                 xr, yr = xr * a - yr * bb, xr * bb + yr * a
-            # Reduced first-octant angle theta_min = atan(Y/X) = dist(sum, pi/2 * Z):
-            ang = math.atan2(min(abs(xr), abs(yr)), max(abs(xr), abs(yr)))
-            min_ang = min(min_ang, ang)
-        results[label] = (delta, min_ang, [x[0] for x in primes_g])
-    assert results["YES"][1] < results["YES"][0] / 10.0
-    assert results["NO"][1] > 9.0 * results["NO"][0] / 10.0
+            sl_q = Fraction(min(abs(xr), abs(yr)), max(abs(xr), abs(yr)))
+            if best_slope_q is None or sl_q < best_slope_q:
+                best_slope_q = sl_q
+        min_lo, min_hi = arctan_rational_interval(best_slope_q, n_terms=10)
+        if label == "YES":
+            assert min_hi < delta_q / 10
+        else:
+            assert min_lo > 9 * delta_q / 10
+        results[label] = (delta, float(min_lo + min_hi) * 0.5, [x[0] for x in primes_g])
     return results
 
 
