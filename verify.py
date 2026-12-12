@@ -34,15 +34,14 @@ Checks performed (categorized by arithmetic exactness):
    - Theorem 5: Exhaustive Jacobi-positive CRT agreement tables on N=65 and N=85 (24/24 vs 12/24
      and 32/32 vs 16/32); exact rational switching-slope comparison across 4,224 split-prime
      triples (testing up to 12 Jacobi-positive units per triple); deterministic 13-base
-     Miller-Rabin primality (certified < 3.317e24 via Sorenson-Webster) throughout live factoring.
+     Miller-Rabin primality (certified < 3.317e24 via Sorenson-Webster 2017, Thm. 1.1) throughout live factoring;
+     outward-rounded rational arctan Taylor interval certificates for the PARTITION witnesses.
 
 2. Double-precision cross-checks & finite demonstrations:
    - Polya-Vinogradov constant & single-prime Weil character-sum checks;
-   - Exact all-bit influences on small balanced semiprimes N in {493, 1073, 3233, 11009};
+   - Exact Fraction all-bit influences on small balanced semiprimes N in {493, 1073, 3233, 11009};
    - Live seeded black-box sign-oracle factoring (heuristic norm scale u = Theta(1/w)) of
-     10/10 balanced semiprimes up to 33-bit N = 65537 * 65557 = 4,296,409,109;
-   - Finite many-factor PARTITION reduced-angle witnesses ([3,4,7] YES vs [3,4,8] NO) with
-     verified per-prime angle-error bounds.
+     10/10 balanced semiprimes up to 33-bit N = 65537 * 65557 = 4,296,409,109.
 """
 
 import math
@@ -473,6 +472,8 @@ def proven_total_influence_lb_exact_fraction(p, q):
 
 
 def gram_neciporuk_integer_cert_4096(b, d):
+    # Valid uniformly for every 4096-bit balanced split semiprime N < 2^{4096} (sqrt(N)/2^{4095-b} < 2^{-(2047-b)}):
+    assert 1 <= d <= (1 << b) and (1 << b) < (1 << 2046)
     D = math.comb(1 << b, d)
     X = 1 << (2047 - b)
     Y = (2 * d) ** 2 * (1 << d) * (8192 ** 2) + 8 * d
@@ -689,9 +690,9 @@ def verify_partition_encoding_witness():
                 best_slope_q = sl_q
         min_lo, min_hi = arctan_rational_interval(best_slope_q, n_terms=10)
         if label == "YES":
-            assert min_hi < delta_q / 10
+            assert min_hi < delta_q / 10 and best_slope_q < delta_q / 2
         else:
-            assert min_lo > 9 * delta_q / 10
+            assert min_lo > 9 * delta_q / 10 and best_slope_q > delta_q / 2
         results[label] = (delta, float(min_lo + min_hi) * 0.5, [x[0] for x in primes_g])
     return results
 
