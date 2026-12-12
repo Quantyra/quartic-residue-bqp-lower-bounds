@@ -1,0 +1,379 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[hmargin=0.88in,vmargin=0.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\emergencystretch=1.5em
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Zero-Premise Binary-Carry U3, Branching-Program, Valid-Balanced-Semiprime AC0[q0], and Cross-Modulus Factoring Bounds for a Total Ordinary BQP Quartic-Residue Language},
+  pdfauthor={Daniel Fredriksen}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\BP}{\mathrm{BP}}
+\newcommand{\PTF}{\mathrm{PTF}}
+\newcommand{\AC}{\mathsf{AC}}
+\newcommand{\TC}{\mathsf{TC}}
+\newcommand{\BQP}{\mathrm{BQP}}
+\newcommand{\BPP}{\mathrm{BPP}}
+
+\title{\vspace{-0.32in}Zero-Premise Binary-Carry $U^3$, Branching-Program,\\Valid-Balanced-Semiprime $\AC^0[q_0]$, and Cross-Modulus Factoring Bounds\\for a Total Ordinary $\BQP$ Quartic-Residue Language}
+\author{Daniel Fredriksen\\{\small Quantyra Inc.}\\
+{\small\href{https://orcid.org/0009-0002-9123-7435}{ORCID 0009-0002-9123-7435}}}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.45\baselineskip}
+
+\begin{abstract}
+We formulate an order-independent, total ordinary $\BQP$ decision language $L_{H_4}$ based on canonical primary Gaussian quartic characters on constant-factor split moduli $N=pq$ (and $N=pqr$ for cross-modulus probing), and establish five zero-premise mathematical results separating $L_{H_4}$ from broad restricted classical circuit, formula, and branching-program classes while connecting cross-modulus evaluation directly to integer factoring. First, we fix the global conjugation convention unambiguously on the first octant, prove why unrestricted many-factor minimal-angle selection encodes $\mathrm{PARTITION}$ (justifying the constant-factor $\BQP$ scope), establish the exact four-coset random self-reducibility invariant $T_{\mathrm{RSR}}(C)=\frac{1}{4}\sum_{D\in G/Q}\rho_D^2$ (with an explicit counterexample refuting square-only every-unit recovery), and double the two-input threshold- and approximate-degree bounds via monomial splitting on deterministic Proth-certified balanced semiprimes ($\deg_\pm\ge 114/228$ and $\widetilde{\deg}_{1/3}\ge 466/959$ at $512/1024$ bits). Second, on the literal single-variable binary slice $f_N\colon\F^m\to\{\pm 1\}$ ($m=\operatorname{bitlen}(N)-1$, one integer $y<N$), we prove without external premises that $\|f_N\|_{U^3(\F^m)}=O(m^{1/12}2^{-m/24})$ via subgroup direction restriction and incomplete mixed-Weil arithmetic-progression completion (yielding $\|f_N\|_{U^3}<2^{-168}$ at $4096$ bits). Third, on the same single-variable binary input $y$, we prove optimal total influence $I(f_N)=(\frac{1}{2}-o(1))m$ (implying $2^{\Omega(m^{1/(d-1)})}$ depth-$d$ $\AC^0$ and $\Omega(m^2)$ Khrapchenko bounds), derive integer-only Gram-matrix Ne\v{c}iporuk bounds ($L_{B_2}\ge 227{,}430$ and $\BP\ge 60{,}016$ at $4096$ bits), and prove a simultaneous low-bit-spine spectral trace-moment theorem yielding $2^{\Omega_k(m)}$ lower bounds against fixed-order read-$k$, syntactic read-$k$ (Borodin--Razborov--Smolensky), and linear-query-time bounded-error branching programs (Beame--Saks--Sun--Vee). Fourth, we prove that for every fixed prime $q_0$, any depth-$d$ $\AC^0[q_0]$ circuit computing $f_N(y)$ correctly on \emph{valid} balanced split semiprimes and $y<N$ (with arbitrary outputs permitted on invalid moduli) requires size $\exp(\Omega_{q_0,d}((\sqrt{n}/\log^4 n)^{1/d}))$, using a CRT ternary Legendre weight encoding and Razborov--Smolensky direct-product monomial counting. Fifth, we prove a randomized polynomial-time reduction from factoring distinct split semiprimes $N=pq$ to the total three-prime probe language $(N,r,y)\mapsto H_{Nr}(y)$ via exact switching-angle detection $t_*=(\theta+\phi)/2$ on Jacobi-positive CRT lifts, narrow-sector Gaussian-prime binary search, and continued-fraction reconstruction $\gcd(u^2+v^2,N)$ (demonstrated live up to $33$-bit $N=4{,}296{,}409{,}109$). All finite checks, Proth certificates, CRT encodings, and live factorings are verified in a self-contained pure-Python script. This is an informal AI-assisted preprint, not Lean-formalized or peer-reviewed; ordinary $\BPP$ versus $\BQP$ remains strictly open.
+\end{abstract}
+
+\section{Introduction, Canonical Language Definition, and Scope}
+
+Explicit total languages in $\BQP$ arising from algebraic number theory provide sharp testbeds for unconditional classical lower bounds against restricted computation models, while highlighting the structural gap between fixed-modulus and cross-modulus hardness. For an integer $N=pq$ that is a product of two distinct primes $p\equiv q\equiv 1\pmod{4}$ (a \emph{split semiprime}), write $n:=\operatorname{bitlen}(N)$ (so $2^{n-1}\le N < 2^n$), $m:=n-1$, and $M:=2^m\in(N/2,N]$. We call $N=pq$ \emph{balanced} when $p,q\in[\sqrt{N}/2, 2\sqrt{N}]$.
+
+\subsection{Order-independent canonical primary Gaussian factor}
+Every prime $p\equiv 1\pmod{4}$ splits uniquely in $\Z[i]$ up to associates and conjugation: there is a unique integer pair $(a_p,b_p)$ in the open first octant satisfying $a_p > b_p > 0$ and $a_p^2+b_p^2=p$, with angle $\alpha_p:=\arctan(b_p/a_p)\in(0,\pi/4)$. For a product $N=\prod_{j=1}^k p_j$ of a \emph{constant} number $k\in\{2,3\}$ of distinct primes $p_1<\dots<p_k$ with $p_j\equiv 1\pmod{4}$, the $2^{k-1}$ conjugation products
+\[
+z_\epsilon := (a_{p_1}+i b_{p_1})\prod_{j=2}^k (a_{p_j}+i\epsilon_j b_{p_j}), \qquad \epsilon\in\{\pm 1\}^{k-1},
+\]
+represent all distinct unordered Gaussian factorizations of $N$ up to associates and global conjugation. Reducing each $z_\epsilon$ into the first octant via $(X_\epsilon,Y_\epsilon):=(\max(|{\operatorname{Re}} z_\epsilon|,|{\operatorname{Im}} z_\epsilon|),\min(|{\operatorname{Re}} z_\epsilon|,|{\operatorname{Im}} z_\epsilon|))$ gives a unique rational slope $Y_\epsilon/X_\epsilon\in(0,1)$ (no two distinct products have equal slope when the $p_j$ are distinct, as equality would force $z_\epsilon/\bar{z}_{\epsilon'}$ to be a Gaussian unit on distinct prime ideals). Let $(X,Y)$ be the unique first-octant representative minimizing $Y/X$, and let $\pi_N\in\Z[i]$ be the unique \emph{primary} associate of $X+iY$ (obtained by multiplying $X+iY$ by the unique unit $u\in\{1,-1,i,-i\}$ satisfying $\pi_N\equiv 1\pmod{2+2i}$, i.e., ${\operatorname{Re}}(\pi_N)$ odd, ${\operatorname{Im}}(\pi_N)$ even, and ${\operatorname{Re}}(\pi_N)+{\operatorname{Im}}(\pi_N)\equiv 1\pmod{4}$).
+
+This convention is strictly independent of the ordering of the prime factors and eliminates global conjugation ambiguity: for $N=85=5\cdot 17$, naive ordered multiplication yields $(-9,2)$ for $(5,17)$ and $(-9,-2)$ for $(17,5)$ (whose quartic characters disagree at $y=2$), whereas the first-octant minimal-angle rule uniquely selects $X+iY=9+2i$ and its primary associate $\pi_{85}=-9-2i$ (since $-9+(-2)=-11\equiv 1\pmod{4}$).
+
+\subsection{The quartic sign \texorpdfstring{$H_N$}{H\_N} and total ordinary \texorpdfstring{$\BQP$}{BQP} languages}
+For any integer $y$ with $\gcd(y,N)=1$, let $\chi_{4,N}(y):=(y/\pi_N)_4\in\{1,i,-1,-i\}$ denote the Gaussian quartic residue symbol (computable in deterministic $O(\log^2 N)$ time by Gaussian Euclidean quartic reciprocity given $\pi_N$). Define the balanced sign function $H_N(y)$ on $\Z$ by
+\begin{equation}\label{eq:HN-def}
+H_N(y) := \begin{cases}
+{\operatorname{Re}}\,\chi_{4,N}(y) + {\operatorname{Im}}\,\chi_{4,N}(y) = \frac{1-i}{2}\chi_{4,N}(y) + \frac{1+i}{2}\overline{\chi_{4,N}(y)} \in \{+1,-1\}, & \gcd(y,N)=1,\\
+0, & \gcd(y,N)>1,
+\end{cases}
+\end{equation}
+and its literal Boolean sign extension $f_N(y)\in\{+1,-1\}$ by $f_N(y):=H_N(y)$ when $\gcd(y,N)=1$ and $f_N(y):=-1$ otherwise.
+Define the total single-variable decision language
+\[
+L_{H_4}(N,y) = 1 \iff \bigl(N=pq\text{ distinct primes }p\equiv q\equiv 1\pmod{4}\bigr)\ \wedge\ \bigl(0\le y < N\bigr)\ \wedge\ \bigl(f_N(y)=+1\bigr),
+\]
+and the total three-prime probe language $L_{H_4}^{\mathrm{probe}}(N,r,y)$ accepting iff $N=pq$ (distinct split primes), $r=1$ or $r\notin\{p,q\}$ is a split prime, $0\le y < Nr$, and $f_{Nr}(y)=+1$.
+
+Both $L_{H_4}$ and $L_{H_4}^{\mathrm{probe}}$ lie in ordinary total $\BQP$: given $(N,y)$ (or $(N,r,y)$), Shor's algorithm~\cite{shor97} factors $N$ in randomized quantum polynomial time, deterministic primality testing checks that $N$ is a product of two distinct split primes (and $r$ is $1$ or a third distinct split prime), Cornacchia's algorithm computes $(a_{p_j},b_{p_j})$ in $O(\log^2 N)$ time, testing $2^{k-1}\le 4$ conjugation signs identifies $\pi_{Nr}$, and Gaussian quartic reciprocity evaluates $f_{Nr}(y)$ in $O(\log^2 N)$ time. (Allowing arbitrarily many split factors in the minimal-angle rule does \emph{not} stay in $\BQP$ via factoring alone: Theorem~\ref{thm:factoring}(2) shows that minimizing $|\arg\pi_N|$ over $t$ split factors encodes $\mathrm{PARTITION}$.)
+
+\section{Coset Random Self-Reducibility, Proth Certificates, and Doubled Degree Bounds}
+
+Before turning to single-variable binary lower bounds, we establish three foundational structural facts for $H_N$: exact coset random self-reducibility (repairing naive square-only recovery), deterministic Proth primality certificates, and doubled two-input polynomial degree bounds.
+
+\begin{theorem}[Coset RSR invariant, Proth certificates, and doubled monomial-splitting degree bounds]\label{thm:rsr-ptf}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Four-coset RSR invariant.} Let $G=\Z_N^*$, $Q=G^2$ (index $4$ in $G$), and $J(r)=(r/N)$. For all $y,r\in G$, $H_N(yr^2)=J(r)H_N(y)$ and $H_N(r^2)=J(r)$. For any predictor $C\colon G\to\{\pm 1\}$ with coset correlations $\rho_D:=\E_{z\in D}[C(z)H_N(z)]$ ($D\in G/Q$),
+\begin{equation}\label{eq:trsr}
+\E_{r\in G}[J(r)C(yr^2)] = H_N(y)\,\rho_{yQ}, \qquad
+T_{\mathrm{RSR}}(C) := \E_{y,r\in G}[J(r)C(y)C(yr^2)] = \frac{1}{4}\sum_{D\in G/Q}\rho_D^2.
+\end{equation}
+In particular, $C(z)=H_N(z)$ on $Q$ and $C(z)=-H_N(z)$ on $G\setminus Q$ attains $T_{\mathrm{RSR}}(C)=1$ while mispredicting every non-square; every-unit recovery from square randomization requires positive inverse-polynomial correlation $\rho_D\ge\varepsilon$ on every coset $D\in G/Q$ (using $K\ge 2\varepsilon^{-2}\ln(1/\delta)$ votes).
+\item \emph{Doubled two-input $\PTF$, rational, and approximate degree bounds.} Fix a balanced split semiprime $N=pq$, let $u:=n-2$, $D:=2^u$, and $B:=\lfloor\sqrt{2N}\rfloor+1+\lceil D/p\rceil+\lceil D/q\rceil$. Consider the $D\times D$ literal sign matrix $A(a,b):=f_N(a+b)$ ($0\le a,b < D$). Define
+\[
+R_u(d) := \sum_{j=0}^{\lfloor d/2\rfloor}\binom{u}{j} + \sum_{j=0}^{\lceil d/2\rceil-1}\binom{u}{j}.
+\]
+Then:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Every real degree-$d$ polynomial $P(a,b)$ on $\F^u\times\F^u$ has evaluation matrix of rank at most $R_u(d)$, forcing threshold degree $\deg_\pm(A)$ to satisfy $R_u(\deg_\pm)\ge D/B$, hence
+\begin{equation}\label{eq:ptf-asympt}
+\deg_\pm(A) \ge \bigl(2H_2^{-1}(1/2)-o(1)\bigr)u = (0.2200557\ldots - o(1))u,
+\end{equation}
+and rational sign degree $\deg_{\mathrm{rat}}(A)\ge \lceil\deg_\pm(A)/2\rceil$.
+\item Every degree-$d$ polynomial $\widetilde{P}$ approximating $A$ pointwise within sign error $\varepsilon\in(0,1)$ obeys $R_u(d)\ge (1-\varepsilon^2)D^2/B^2$ (for Boolean $\{0,1\}$ approximation error $1/3$, $\varepsilon=2/3$ and $1-\varepsilon^2=5/9$; for sign error $1/3$, $1-\varepsilon^2=8/9$).
+\end{itemize}
+\item \emph{Deterministic Proth-certified concrete bounds.} Using Proth's primality test~\cite{proth1878} ($3^{(P-1)/2}\equiv -1\pmod{P}$ for $P_j=(3\cdot 2^{s-2}+j)2^s+1$), the certified balanced semiprime pairs $(s,j_1,j_2)=(128,1315,1639)$ ($512$ bits) and $(256,1519,1999)$ ($1024$ bits) yield exact integer-certified lower bounds:
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Modulus bits & $\deg_\pm$ & $\deg_{\mathrm{rat}}$ & $\widetilde{\deg}_{\mathrm{Bool},1/3}$ & $\widetilde{\deg}_{\mathrm{sign},1/3}$ \\
+\midrule
+$512$ ($u=510$) & $114$ & $57$ & $466$ & $470$ \\
+$1024$ ($u=1022$) & $228$ & $114$ & $959$ & $965$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), $\chi_{4,N}(r^2)=(r/\pi_N)_4^2=(r/N)=J(r)\in\{\pm 1\}$ is real, so $H_N(yr^2)=J(r)H_N(y)$ directly from~\eqref{eq:HN-def}. Averaging $J(r)C(yr^2)=H_N(y)\cdot C(yr^2)H_N(yr^2)$ over uniform $r\in G$ makes $yr^2$ uniform on the coset $yQ$, yielding $\E_r[J(r)C(yr^2)]=H_N(y)\rho_{yQ}$ and hence $T_{\mathrm{RSR}}(C)=\E_y[C(y)H_N(y)\rho_{yQ}]=\frac{1}{4}\sum_{D\in G/Q}\rho_D^2$.
+
+For~(2), decompose $A=A_0+E$, where $A_0(a,b)=H_N(a+b)$ and $E$ is supported on pairs with $\gcd(a+b,N)>1$. On the full $N\times N$ Hankel matrix $H_N(a+b\bmod N)$, the $N$-point DFT eigenvalues are $\frac{1-i}{2}\tau(\chi_{4,N},k)+\frac{1+i}{2}\tau(\overline{\chi_{4,N}},k)$, whose magnitude is at most $\sqrt{2N}$ because $|\tau(\chi_{4,N})|=\sqrt{N}$ for the primitive character $\chi_{4,N}$. Restricting to the $D\times D$ principal submatrix preserves $\|A_0\|_\op\le\sqrt{2N}$. For $E$, every row and column contains at most $\lceil D/p\rceil+\lceil D/q\rceil$ non-coprime entries, so Schur's test bounds $\|E\|_\op\le\lceil D/p\rceil+\lceil D/q\rceil$, giving $\|A\|_\op\le B$.
+
+Every monomial $\prod_{i\in I}a_i\prod_{j\in J}b_j$ of total degree $|I|+|J|\le d$ satisfies either $|I|\le\lfloor d/2\rfloor$ or $|J|\le\lceil d/2\rceil-1$. Grouping monomials with $|I|\le\lfloor d/2\rfloor$ by their $a$-factor yields at most $\sum_{j=0}^{\lfloor d/2\rfloor}\binom{u}{j}$ rank-$1$ terms, and grouping the remaining monomials by their $b$-factor yields at most $\sum_{j=0}^{\lceil d/2\rceil-1}\binom{u}{j}$ rank-$1$ terms; thus $\rk(P)\le R_u(d)$. By Forster's spectral sign-rank bound~\cite{forster02}, $\rk_\pm(A)\ge D/\|A\|_\op\ge D/B$, forcing $R_u(\deg_\pm)\ge D/B$. Since $D/B=\Theta(2^{u/2})$ and $\log_2 R_u(\alpha u)=(H_2(\alpha/2)+o(1))u$,~\eqref{eq:ptf-asympt} follows. (We apply sign-rank and margin complexity~\cite{lmss07} independently via $D/B$, without invoking the false ordering $\rk_\pm\ge\mathrm{mc}$.) For pointwise approximation $\|A-\widetilde{A}\|_\infty\le\varepsilon$, $\|A-\widetilde{A}\|_F^2\le \varepsilon^2 D^2$; letting $\Pi_V$ be orthogonal projection onto the column space $V$ of $\widetilde{A}$ ($\dim V\le R_u(d)$),
+\[
+\varepsilon^2 D^2 \ge \|A-\Pi_V A\|_F^2 = \|A\|_F^2 - \|\Pi_V A\|_F^2 \ge D^2 - R_u(d)\|A\|_\op^2 \ge D^2 - R_u(d) B^2,
+\]
+giving $R_u(d)\ge (1-\varepsilon^2)D^2/B^2$. Part~(3) follows by exact integer evaluation of $R_u(d)$ and Proth certificates in \texttt{verify.py}.
+\end{proof}
+
+\section{Zero-Premise Single-Variable Binary-Carry Gowers \texorpdfstring{$U^3$}{U3} Bound}
+
+Earlier analyses of quartic-residue languages established Gowers $U^k(\Z_N)$ bounds over the modular additive group $\Z_N$, leaving open whether binary carries on a single literal integer input $y\in\{0,1\}^m$ could inflate the Boolean Gowers norm $\|f_N\|_{U^3(\F^m)}$. Theorem~\ref{thm:binary-u3} resolves this directly with zero external premises.
+
+\begin{theorem}[Zero-premise single-variable binary-carry $U^3(\F^m)$ bound]\label{thm:binary-u3}
+Let $N=pq$ be a balanced split semiprime ($n=\operatorname{bitlen}(N)$, $m=n-1$, $M=2^m\in(N/2,N]$), and let $f_N\colon\F^m\to\{\pm 1\}$ be the literal single-variable quartic-residue sign on $y\in[0,M)$. For every integer $\ell\ge 1$ with $L:=2^\ell < \min(p,q)$ and $T:=M/L=2^{m-\ell}$,
+\begin{equation}\label{eq:u3-explicit}
+\|f_N\|_{U^3(\F^m)}^8 \le \frac{3}{L} + \left[\frac{64\sqrt{N}\,(2+\ln N)}{T} + \frac{4}{p} + \frac{4}{q} + \frac{8}{T}\right]^2.
+\end{equation}
+Balancing $L^{-1}$ against $m^2 L^2 2^{-m}$ yields
+\begin{equation}\label{eq:u3-asymp}
+\|f_N\|_{U^3(\F^m)} = O\!\left(m^{1/12} 2^{-m/24}\right).
+\end{equation}
+In particular, on the Proth-certified $4096$-bit balanced semiprime $(s,j_1,j_2)=(1024,853,10453)$ ($m=4095$, $\ell=1353$), $\|f_N\|_{U^3(\F^{4095})} \le 2^{-168.89} < 2^{-168}$; hence $f_N$ has correlation less than $2^{-168}$ with every Boolean quadratic polynomial on the raw binary representation of $y$.
+\end{theorem}
+
+\begin{proof}
+We use the subgroup Cauchy--Schwarz inequality: for any finite abelian group $G$, any subgroup $H\le G$, and any $g\colon G\to\C$,
+\[
+\E_{x\in G,\, h\in H}[g(x)\overline{g(x+h)}] = \E_{x\in G}\bigl|\E_{h\in H} g(x+h)\bigr|^2 \ge |\E_{x\in G} g(x)|^2.
+\]
+Writing $y\in\F^m$ as $y = Lt + s$ with low $\ell$ bits $s\in\F^\ell$ ($0\le s < L$) and high $m-\ell$ bits $t\in\F^{m-\ell}$ ($0\le t < T$), let $H_{\mathrm{low}}\le\F^m$ be the subgroup supported on the low $\ell$ bits and $H_{\mathrm{high}}\le\F^m$ the complementary subgroup supported on the high $m-\ell$ bits. Applying the subgroup inequality to each of the three cube directions of $\|f_N\|_{U^3(\F^m)}^8$---restricting the first two directions $a,b$ to $H_{\mathrm{low}}$ and the third direction $c$ to $H_{\mathrm{high}}$---preserves exact binary XOR without carries across the split at bit $\ell$, because $(Lt_1+s_1)\oplus(Lt_2+s_2) = L(t_1\oplus t_2) + (s_1\oplus s_2)$. Averaging over $c\in H_{\mathrm{high}}$ squares the high-bit average:
+\begin{equation}\label{eq:u3-sub}
+\|f_N\|_{U^3(\F^m)}^8 \le \E_{s,a,b\in\F^\ell}\left|\frac{1}{T}\sum_{t=0}^{T-1}\prod_{v\in\{s,\,s\oplus a,\,s\oplus b,\,s\oplus a\oplus b\}} f_N(Lt+v)\right|^2.
+\end{equation}
+The four low corners $\{s, s\oplus a, s\oplus b, s\oplus a\oplus b\}$ are pairwise distinct unless $a=0$, $b=0$, or $a=b$; these degenerate triples have probability $(3L-2)/L^2 < 3/L$ and contribute at most $3/L$ to~\eqref{eq:u3-sub}.
+
+For any non-degenerate triple $(s,a,b)$, write the four distinct offsets as $v_1,v_2,v_3,v_4\in[0,L)$. Because $L<\min(p,q)$, the four offsets $v_1,v_2,v_3,v_4$ remain pairwise distinct modulo both $p$ and $q$. Replace each $f_N(Lt+v_r)$ by $H_N(Lt+v_r)$: the two differ only when $\gcd(Lt+v_r,N)>1$. Since $\gcd(L,N)=1$, each $v_r$ hits a multiple of $p$ at most $\lceil T/p\rceil\le T/p+1$ times and a multiple of $q$ at most $\lceil T/q\rceil\le T/q+1$ times over $t\in[0,T)$, changing the average by at most $4(1/p+1/q+2/T) = 4/p+4/q+8/T$.
+
+Expand $\prod_{r=1}^4 H_N(Lt+v_r)$ using~\eqref{eq:HN-def}: it is a linear combination of $16$ products $\prod_{r=1}^4 \chi_r(Lt+v_r)$ with $\chi_r\in\{\chi_{4,N},\overline{\chi_{4,N}}\}$ and coefficient $\ell_1$-sum $(\frac{1}{\sqrt{2}}+\frac{1}{\sqrt{2}})^4 = 4$. For each such term, complete the interval $t\in[0,T)$ modulo $N$ via the discrete Fourier identity $\mathbf{1}_{t<T}=\frac{1}{N}\sum_{h=0}^{N-1}\hat{w}(h)e^{2\pi i ht/N}$, where $\frac{1}{N}\sum_{h=0}^{N-1}|\hat{w}(h)|\le 2+\ln N$ (by $\frac{1}{N}\sum_{h=1}^{N-1}\frac{1}{\sin(\pi h/N)}\le \frac{2}{\pi}\ln N + 1$). By CRT, each complete sum over $t\in\Z_N$ with additive twist $e^{2\pi i h t/N}$ factors into the product of prime-modulus sums over $\mathbb{F}_p$ and $\mathbb{F}_q$ with four distinct finite roots $-L^{-1}v_r\bmod p$ (resp.\ $\bmod q$). By the distinct-root mixed Weil character-sum bound of Fu--Wan~\cite{fuwan14} (Theorem~4.6, together with its purely multiplicative Weil counterpart when $p\mid h$), each prime-modulus sum has magnitude at most $4\sqrt{p}$ (resp.\ $4\sqrt{q}$), so their product is at most $16\sqrt{N}$. Multiplying by the expansion $\ell_1$-norm $4$ and the completion factor $(2+\ln N)/T$ bounds the non-degenerate average by $64\sqrt{N}(2+\ln N)/T + 4/p + 4/q + 8/T$. Squaring and adding $3/L$ yields~\eqref{eq:u3-explicit}. Choosing $L\approx (2^m/m^2)^{1/3}$ gives $\|f_N\|_{U^3}^8 = O(m^{2/3}2^{-m/3})$, i.e.,~\eqref{eq:u3-asymp}.
+\end{proof}
+
+\begin{remark}[Extension to $U^{D+1}$ and finite cross-checks]
+The same argument extends directly to $\|f_N\|_{U^{D+1}(\F^m)}$ by taking $D$ low directions and one high direction (replacing $3/L$ by $(2^D-1)/L$ and $64$ by $2^{2^{D-1}}(2^D)^2$). In \texttt{verify.py}, the subgroup inequality~\eqref{eq:u3-sub} is directly verified against exact binary FWHT $U^3$ norms on $N\in\{65,85,221,493,1073\}$, alongside the exact random-sign eighth moment $1-(1-M^{-1})(1-2M^{-1})(1-4M^{-1})$.
+\end{remark}
+
+\section{Single-Variable Influence, Gram Ne\v{c}iporuk, and Exponential Branching Programs}
+
+We now derive three zero-premise single-variable lower bounds directly on $f_N\colon\F^m\to\{\pm 1\}$ (requiring no multi-input addition or auxiliary addressing): optimal total influence, integer-certified Gram-matrix Ne\v{c}iporuk bounds for $B_2$ formulas and general branching programs, and exponential lower bounds for read-$k$ and linear-query-time bounded-error branching programs.
+
+\begin{theorem}[Single-variable total influence, Gram Ne\v{c}iporuk, and exponential branching-program bounds]\label{thm:single-var-bounds}
+Let $N=pq$ be a balanced split semiprime ($n=\operatorname{bitlen}(N)$, $m=n-1$, $M=2^m$).
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Total influence, $\AC^0_d$, and Khrapchenko bounds.} For every bit $j\in\{0,\dots,m-1\}$, setting $L_j:=\max(2^j, 2^{m-1-j})$,
+\begin{equation}\label{eq:inf-j}
+\left|\Inf_j(f_N) - \frac{1}{2}\right| \le \frac{1}{2}\left[\frac{2}{\sqrt{N}} + \frac{8\sqrt{N}}{L_j}\left(\frac{2}{\pi}\ln N + 1\right) + \frac{4}{\min(p,q)} + \frac{4}{L_j}\right].
+\end{equation}
+Summing over $j$ gives $I(f_N)=\sum_{j=0}^{m-1}\Inf_j(f_N)=(\frac{1}{2}-o(1))m$. Consequently:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item By Boppana~\cite{boppana97} and Tal~\cite{tal17}, every depth-$d$ $\AC^0$ circuit computing $f_N$ requires size $2^{\Omega(m^{1/(d-1)})}$ for all constant $d\ge 2$.
+\item By Khrapchenko~\cite{khrapchenko71}, every De~Morgan formula computing $f_N$ has leaf size $L_{\mathrm{DM}}(f_N)\ge I(f_N)^2 = (\frac{1}{4}-o(1))m^2$ (certified $I\ge 497.67$, $L_{\mathrm{DM}}\ge 247{,}679$ at $1024$ bits).
+\end{itemize}
+\item \emph{Gram-matrix Ne\v{c}iporuk bounds.} Fix any contiguous block of $b$ bits at offset $j$, set $X:=2^{m-b}$, and for $k$ distinct block assignments $x_1,\dots,x_k\in\F^b$ define
+\begin{equation}\label{eq:Eb-def}
+E_b(k) := \frac{\sqrt{N}}{X}\bigl[k^2 2^{k/2}(2n)^2 + 4k\bigr].
+\end{equation}
+Then for every integer $d\ge 1$ with $D:=\binom{2^b}{d}$, the number $s_i$ of distinct subfunctions of $f_N$ on block $i$ satisfies
+\begin{equation}\label{eq:gram-si}
+s_i \ge \frac{D}{1 + (D-1)E_b(2d)^2}.
+\end{equation}
+Consequently, $L_{B_2}(f_N)=\Omega(m^2/\log m)$ and $\BP(f_N)=\Omega(m^2/\log^2 m)$. At $4096$ bits ($m=4095$), exact integer evaluation of~\eqref{eq:gram-si} certifies $L_{B_2}(f_N)\ge 227{,}430$ (at $b=13,d=545$, $\log_2 s_i > 2884$) and $\BP(f_N)\ge 60{,}016$ (at $b=12,d=672$, $\log_2 s_i > 2631$).
+\item \emph{Simultaneous low-bit-spine spectral bound and exponential branching-program lower bounds.} Set $\ell:=\lfloor m/20\rfloor$. For every fixed $\gamma>0$ and sufficiently large $n$, there exists a high-bit assignment $t\in\F^{m-\ell}$ such that simultaneously over all pairs of disjoint subsets $R,C\subseteq\{0,\dots,\ell-1\}$ of equal size $s\ge \gamma\ell$ and all assignments to the remaining $\ell-2s$ low bits, the resulting $2^s\times 2^s$ sign matrix $A_t$ satisfies
+\begin{equation}\label{eq:spine-op}
+\|A_t\|_\op \le 2^{3s/4}.
+\end{equation}
+Consequently, directly on the single-variable input $y\in\F^m$:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Fixed-order read-$k$ stochastic (unbounded-error) branching programs computing $f_N$ require width $2^{\Omega_k(m)}$.
+\item Adaptive syntactic read-$k$ deterministic, nondeterministic, and bounded-error branching programs (via Borodin--Razborov--Smolensky~\cite{brs93}) require size $2^{\Omega_k(m)}$.
+\item General adaptive bounded-error randomized branching programs of query length at most $Cm$ (allowing arbitrary variable rereads, via Beame--Saks--Sun--Vee~\cite{bssv03}, Corollary~5.4) require size $2^{\Omega_C(m)}$.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), write any $y\in[0,M)$ with $y_j=0$ as $y=2^{j+1}q+r$ ($0\le q<2^{m-1-j}$, $0\le r<2^j$), so flipping bit $j$ shifts $y\mapsto y+2^j$. Thus $1-2\Inf_j(f_N)=\E_{q,r}[f_N(2^{j+1}q+r)f_N(2^{j+1}q+r+2^j)]$. If $2^j\ge 2^{m-1-j}$, average over the contiguous inner interval $r\in[0,2^j)$ for each fixed $q$; otherwise average over the arithmetic progression $q\in[0,2^{m-1-j})$ of step $2^{j+1}$ (coprime to $N$) for each fixed $r$, shifting by $2^j$ (also coprime to $N$). Expanding $H_N(u)H_N(u+\Delta)$ into $4$ character pairs of $\ell_1$-sum $2$, completing the interval of length $L_j$ modulo $N$, and applying the two-root mixed Weil bound ($2\sqrt{p}$ at each prime, giving $4\sqrt{N}$ after CRT, and $\le 1/\sqrt{N}$ at the zero frequency plus $2/p+2/q+4/L_j$ nonunit error) yields~\eqref{eq:inf-j}. The $\AC^0_d$ and Khrapchenko corollaries follow directly from~\cite{boppana97,tal17,khrapchenko71}.
+
+For~(2), an outside assignment $z\in[0,M)$ with the $b$-bit block at offset $j$ zeroed satisfies the indicator $\mathbf{1}_{z<M}\cdot\mathbf{1}_{z\bmod 2^{j+b}<2^j}$. Expanding the periodic indicator in its cyclic Fourier series over $\Z_{2^{j+b}}$ has normalized coefficient $\ell_1$-norm at most $2n$, and completing the interval $z<M$ modulo $N$ adds another factor at most $2n$. For $k$ distinct block values $x_1,\dots,x_k$, expanding $\prod_{r=1}^k H_N(z+2^j x_r)$ has $\ell_1$-norm $2^{k/2}$ and distinct-root mixed Weil bound $(k\sqrt{p})(k\sqrt{q})=k^2\sqrt{N}$, yielding $|\E_z\prod_{r=1}^k f_N(z+2^j x_r)|\le E_b(k)$ in~\eqref{eq:Eb-def} (where $4k\sqrt{N}/X$ conservatively absorbs the nonunit correction $2k(1/p+1/q)\le 4k\sqrt{N}/X$ for balanced $N$). Now associate to each $d$-subset $S\subseteq\F^b$ the normalized vector $v_S(z):=X^{-1/2}\prod_{x\in S}f_N(z+2^j x)\in\R^X$. Distinct subsets $S\neq S'$ have symmetric difference of size at most $2d$, so $|\langle v_S,v_{S'}\rangle|\le E_b(2d)$. Let $G$ be the $D\times D$ Gram matrix of $\{v_S\}$. Since identical subfunctions yield identical rows of the $X\times D$ feature matrix, $\rk(G)\le s_i$. By Cauchy--Schwarz on the nonzero eigenvalues of $G$,
+\[
+s_i \ge \rk(G) \ge \frac{(\Tr G)^2}{\|G\|_F^2} = \frac{D^2}{D + D(D-1)\max_{S\neq S'}|\langle v_S,v_{S'}\rangle|^2} \ge \frac{D}{1+(D-1)E_b(2d)^2},
+\]
+proving~\eqref{eq:gram-si}. Standard Ne\v{c}iporuk counting~\cite{neciporuk66} ($4^{2r-1}\ge s_i$ for $B_2$ leaves and $(r+2)^{2r+1}\ge s_i$ for branching-program nodes per block, summed over $\lfloor m/b\rfloor$ disjoint blocks) gives the asymptotic and certified $4096$-bit bounds.
+
+For~(3), fix any disjoint $R,C\subseteq\{0,\dots,\ell-1\}$ of size $s\ge\gamma\ell$ and any fixing of the remaining low bits. Set $r:=\lceil 8\ell/s\rceil=O_\gamma(1)$ and expand
+\[
+2^{-2rs}\E_{t\in[0,2^{m-\ell})}\bigl[\Tr((A_t A_t^\top)^r)\bigr]
+= 2^{-2rs}\sum_{u_1,\dots,u_r\in\F^s}\sum_{v_1,\dots,v_r\in\F^s}\E_t\prod_{i=1}^r f_N(2^\ell t + x(u_i,v_i)) f_N(2^\ell t + x(u_{i+1},v_i))
+\]
+(indices mod $r$), where each summand is an alternating closed walk of length $2r$ on the bipartite graph $\F^s\times\F^s$.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \emph{Even-multiplicity walks:} If every edge occurs an even number of times, the product equals $1$. The walk spans at most $r$ distinct edges and hence at most $r+1$ distinct vertices (out of $2r$ step labels), contributing at most $(2r)^{2r} 2^{(r+1)s} / 2^{2rs} = (2r)^{2r} 2^{-(r-1)s}$.
+\item \emph{Non-even walks:} Cancelling paired factors leaves $2\le k\le 2r$ distinct offsets in $[0,2^\ell)$ (distinct modulo both $p$ and $q$ since $2^\ell < \min(p,q)$). By the completed mixed-Weil estimate on $t\in[0,2^{m-\ell})$, each such walk has expectation at most $2^{-m/2+\ell+O(r+\log m)}$.
+\end{itemize}
+By Markov's inequality, $\Pr_t[\|A_t\|_\op > 2^{3s/4}] \le 2^{-3rs/2}\E_t[\Tr((A_t A_t^\top)^r)] = 2^{rs/2}\cdot 2^{-2rs}\E_t[\Tr((A_t A_t^\top)^r)]$:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Even terms contribute at most $(2r)^{2r} 2^{-(r/2-1)s} \le 2^{-3\ell + o(\ell)}$ (since $rs\ge 8\ell$ gives $(r/2-1)s = rs/2 - s \ge 4\ell - \ell/2 = 3.5\ell$!).
+\item Non-even terms contribute at most $2^{rs/2 - m/2 + \ell + O(r+\log m)}$. Since $rs \le 8\ell + s \le 8.5\ell$ and $\ell=\lfloor m/20\rfloor$, $rs/2 - m/2 + \ell \le 5.25\ell - 10\ell = -4.75\ell$.
+\end{itemize}
+Because there are at most $4^\ell = 2^{2\ell}$ choices of disjoint sets $(R,C)$ and fixed values on the remaining low bits (each of the $\ell$ bits chooses among four labels: in $R$, in $C$, fixed $0$, or fixed $1$), the union bound gives failure probability $\le 2^{2\ell}(2^{-3.5\ell+o(\ell)}+2^{-4.75\ell+o(\ell)})=o(1)$, establishing~\eqref{eq:spine-op}.
+
+The three branching-program consequences follow directly from~\eqref{eq:spine-op}: (a)~for any fixed read-$k$ schedule, partitioning into $O(k^2)$ intervals and two-coloring yields disjoint private sets $R,C$ of size $s=\Omega_k(\ell)$ on which a width-$W$ stochastic program has acceptance-probability matrix rank at most $W^{O(k^2)}$, while Forster's bound~\cite{forster02} gives $\rk_\pm(A_t)\ge 2^s/\|A_t\|_\op\ge 2^{s/4}$; (b)~for adaptive syntactic read-$k$ programs, the Borodin--Razborov--Smolensky trace decomposition~\cite{brs93} produces traces with $O(k^2)$ factors supported on $\le\ell/(4k)$ variables each, and random two-coloring isolates private sets of size $\lfloor\ell/(2\cdot 4^k)\rfloor$ where every rectangle has bias $\le 2^{-s/4}/\sqrt{\alpha\beta}$, forcing $2^{\Omega_k(m)}$ traces; (c)~for general bounded-error randomized programs of query length $\le Cm$, constant-factor amplification reduces error below $1/(80k)$ (choosing constant $k\ge 8$ to cover the amplified linear length), after which Beame--Saks--Sun--Vee~\cite{bssv03} (Corollary~5.4, with $\eta=2^{-50k}$ and $R=\lceil\eta^{-5k^2}\rceil$) yields an almost-monochromatic embedded rectangle of foot size $s\ge \eta^{2k^2}\ell/2$ and leg density $\ge (\frac{1}{2}-\varepsilon)2^{-\sqrt{\eta}s-SR}$ ($2^S$ program size), which~\eqref{eq:spine-op}'s rectangle bias bound $2^{-s/4}/\sqrt{\alpha\beta}$ forces to obey $S=\Omega_C(\ell)=\Omega_C(m)$.
+\end{proof}
+
+\section{Valid Balanced-Semiprime (\texorpdfstring{$y<N$}{y < N}) \texorpdfstring{$\AC^0[q_0]$}{AC0[q0]} Separation}
+
+Fixed-modulus projections (such as the zero-overlap bit-OR projection $y=1+\sum_{j=0}^{m-1}x_j(2^{h(j+1)}+2^{h(j+1)+4})$ verified in \texttt{verify.py} for $N=85,221$) allow $y$ to grow much larger than $N$. Theorem~\ref{thm:ac0q} proves a superpolynomial $\AC^0[q_0]$ lower bound strictly on \emph{valid} balanced split semiprimes $N$ with $y<N$, even when the circuit is allowed to output arbitrary values on every invalid modulus.
+
+\begin{theorem}[{Valid balanced-semiprime $\AC^0[q_0]$ lower bound}]\label{thm:ac0q}
+For every fixed prime $q_0$ and constant depth $d\ge 2$, any $\AC^0[q_0]$ circuit family receiving $(N,y)$ ($N$ of $n$ bits, $0\le y<N$) that agrees with $L_{H_4}(N,y)$ on all valid balanced split semiprimes $N=pq$ and all $y<N$ (with arbitrary behavior permitted on invalid moduli) requires size
+\begin{equation}\label{eq:ac0q-lb}
+S \ge \exp\!\left[\Omega_{q_0,d}\!\left(\left(\frac{\sqrt{n}}{\log^4 n}\right)^{1/d}\right)\right].
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $r:=2$ if $q_0\neq 2$ and $r:=3$ if $q_0=2$ (so $\gcd(r,q_0)=1$), and set $K:=L:=\lceil 12\log_2 n\rceil$. Select $KL$ distinct odd primes $\ell_{i,j}\in(2n,4n)$ ($1\le i\le K$, $1\le j\le L$) and let $P:=\prod_{i,j}\ell_{i,j}$, so $\log_2 P = O(\log^3 n)$. Put $B:=\lceil\log_2 P\rceil + \lceil 12\log_2 n\rceil + 3$ and $h:=\lfloor(n-3)/(KB)\rfloor = \Theta(n/\log^4 n)$.
+
+Consider $K$ independent groups of $h$ digits $x=(x^{(1)},\dots,x^{(K)})\in\{0,\dots,r-1\}^{Kh}$, with group sums $W_i:=\sum_{u=1}^h x^{(i)}_u \in\{0,\dots,(r-1)h\}$. Place each digit $(i,u)$ at a disjoint $B$-bit block of bit offset $e_{i,u}\ge 2$ inside an $n$-bit integer $N(x)$ whose leading bit $n-1$ is fixed to $1$ and whose low two bits are fixed to $01$ (so $N(x)\equiv 1\pmod{4}$). By CRT, choose $0\le d_{i,u}<P$ such that
+\[
+2^{e_{i,u}} d_{i,u} \equiv \begin{cases} 1\pmod{\ell_{i,j}} & \text{for all } 1\le j\le L,\\ 0\pmod{\ell_{i',j}} & \text{for all } i'\neq i,\; 1\le j\le L.\end{cases}
+\]
+Sample independent uniform base blocks $A_{i,u}\in\{0,\dots,2^B-1\}$ and encode block $(i,u)$ by $(A_{i,u}+d_{i,u}x^{(i)}_u)\bmod 2^B$, so every bit of $N(x)$ depends on only one input digit. Since $(r-1)d_{i,u} < 2P$ and $2^B \ge 8 n^{12} P$, the probability that any block wraps for any digit value is at most $Kh\cdot 2P/2^B = o(n^{-2})$. On the non-wrapping event, $N(x) \equiv N(0) + W_i \pmod{\ell_{i,j}}$ for all $i,j$.
+
+Now query the purported circuit at the $KL$ small squares $y_{i,j}:=\ell_{i,j}^2 < 16n^2 < N(x)$. Because $H_N(z^2)=(z/N)$ on every valid split semiprime $N\equiv 1\pmod{4}$ (independent of the Gaussian orientation convention!) and quadratic reciprocity gives $(\ell_{i,j}/N(x))=(N(x)/\ell_{i,j})$, on every valid modulus we obtain
+\[
+f_{N(x)}(\ell_{i,j}^2) = \left(\frac{N(0)+W_i}{\ell_{i,j}}\right).
+\]
+For any prime $\ell>2n$ and distinct shifts $w\neq w'\in\{0,\dots,(r-1)h\}$ ($|w-w'|<\ell$), the exact two-shift quadratic character sum $\sum_{a\bmod\ell}(\frac{a+w}{\ell})(\frac{a+w'}{\ell})=-1$ implies $\Pr_a[(\frac{a+w}{\ell})=(\frac{a+w'}{\ell})]\le 1/2$. Since the uniform base blocks induce residues $N(0)\bmod P$ within total variation distance $O(P/2^{n-2})$ of uniform, the probability that any two distinct weights in any group share the same $L$-bit Legendre vector is at most $K((r-1)h+1)^2 2^{-L} + O(P/2^{n-2}) = o(n^{-2})$.
+
+Moreover, for each fixed input $x$, the uniform base blocks make $N(x)$ uniform over its $n$-bit progression $\equiv 1\pmod{4}$. By the prime number theorem in arithmetic progressions (counting products $pq$ with $p,q\equiv 1\pmod{4}$ in fixed balanced subintervals of $(2^{(n-1)/2},2^{n/2})$), a $\Omega(n^{-2})$ fraction of moduli in this progression are valid balanced split semiprimes. By averaging, there exists a single deterministic choice of base blocks $A$ with zero wrapping, injective Legendre weight codes for all $K$ groups, and a subset $V\subseteq\{0,\dots,r-1\}^{Kh}$ of valid-modulus inputs of density $|V|/r^{Kh}=\Omega(n^{-2})$.
+
+Fix such base blocks $A$. Applying Razborov--Smolensky polynomial approximation~\cite{smolensky87} over $\mathbb{F}_{q_0}$ simultaneously to all $KL$ circuit copies at error $\delta_0=n^{-4}/(KL)$ produces polynomials of degree $D = O_{q_0,d}((\log(Sn))^d)$ over $\mathbb{F}_{q_0}$ agreeing with all $KL$ circuit outputs on a subset $E\subseteq V$ of size $|E|\ge \frac{1}{2}|V|=\Omega(n^{-2})r^{Kh}$. Passing to a finite extension $\mathbb{F}$ of $\mathbb{F}_{q_0}$ containing a primitive $r$-th root of unity $\zeta$ (possible since $\gcd(r,q_0)=1$), represent each digit $x_t\in\{0,\dots,r-1\}$ by $z_t=\zeta^{x_t}\in\mathbb{F}$. On $E$, decoding the $L$ approximated Legendre outputs via a degree-$L$ interpolation polynomial expresses every group product $\prod_{u=1}^h z^{(i)}_u = \zeta^{W_i}$ as a polynomial $Q_i(z)$ of degree at most $LD$.
+
+For any basis monomial $\prod_{u=1}^h (z^{(i)}_u)^{e_u}$ ($0\le e_u\le r-1$) in group $i$, multiplying by $(\zeta^{W_i})^s$ shifts each exponent $e_u\mapsto (e_u+s)\bmod r$. Averaging $\sum_{u=1}^h ((e_u+s)\bmod r)$ over $s\in\{0,\dots,r-1\}$ equals $\mu:=(r-1)h/2$, so some shift $s_i$ has total degree $\le \mu$ in group $i$. Multiplying across all $K$ groups and replacing each $(\zeta^{W_i})^{-s_i}$ by $Q_i(z)^{(r-s_i)\bmod r}$---where each $Q_i$ has total degree at most $LD$ across all variables, so the $K$-fold product adds at most $KLD$ to the degree in any group---shows that every function $E\to\mathbb{F}$ is spanned by monomials whose degree inside \emph{each} group $i$ is at most $\mu + KLD$. When $KLD \le \sqrt{h}/32$, standard Hoeffding/central-binomial (or trinomial) bounds show that the fraction of exponents in $\{0,\dots,r-1\}^h$ of sum $\le \mu + \sqrt{h}/32$ is at most $3/4$ (strictly below $3/4$ for large $h$, since the probability that a sum of $h$ uniform digits in $\{0,\dots,r-1\}$ lies within $\sqrt{h}/32$ of its mean $\mu$ is $< 1/4$, leaving $\le 1/2 + 1/4 = 3/4$). Raising to the $K$-th power bounds the spanning dimension by $(3/4)^K r^{Kh} = o(n^{-2})r^{Kh} < |E|$, a contradiction. Therefore $KLD > \sqrt{h}/32$, and substituting $K,L=O(\log n)$, $h=\Theta(n/\log^4 n)$, and $D=O_{q_0,d}((\log(Sn))^d)$ yields~\eqref{eq:ac0q-lb}.
+\end{proof}
+
+\section{Cross-Modulus Factoring Equivalence and Many-Factor \texorpdfstring{$\mathrm{PARTITION}$}{PARTITION}}
+
+For any fixed modulus $N$, polynomial advice can encode the factors $p,q$, so fixed-$N$ lower bounds cannot separate $\BPP$ from $\BQP$. Theorem~\ref{thm:factoring} establishes a sharp cross-modulus equivalence between factoring distinct split semiprimes and evaluating the total three-prime probe language $L_{H_4}^{\mathrm{probe}}(N,r,y)$, while showing why the constant-factor restriction is essential.
+
+\begin{theorem}[Cross-modulus angle-switch factoring reduction and many-factor $\mathrm{PARTITION}$]\label{thm:factoring}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Randomized polynomial-time equivalence with factoring.} Given any distinct split semiprime $N=pq$ ($p\equiv q\equiv 1\pmod{4}$) and black-box oracle access to $L_{H_4}^{\mathrm{probe}}(N,r,y)$, a randomized polynomial-time algorithm recovers $\{p,q\}$ with probability $1-2^{-\Omega(n)}$ using $O(n)$ auxiliary primes $r$ and $O(n^2)$ oracle queries (unconditionally using Stucky's narrow-sector Gaussian prime theorem~\cite{stucky20}, Theorem~1.1). Conversely, any bounded-error polynomial-time splitter for split semiprimes decides $L_{H_4}^{\mathrm{probe}}$ in $\BPP$.
+\item \emph{Many-factor minimal-angle $\mathrm{PARTITION}$ witness.} Given positive integer weights $w_1,\dots,w_t$, set $\delta:=1/(8\sum_{i=1}^t w_i)$ and choose distinct split Gaussian primes $\pi_i$ with $|\arg(\pi_i)-\delta w_i|<\delta/(10t)$. Then $N=\prod_{i=1}^t |\pi_i|^2$ satisfies $\min|\arg\pi_N|<\delta/10$ if $(w_1,\dots,w_t)\in\mathrm{PARTITION}$ and $\min|\arg\pi_N|>9\delta/10$ otherwise. Thus unrestricted many-factor minimal-angle selection is $\mathrm{NP}$-hard under randomized reductions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), let $\alpha\ge\beta$ be the first-octant Gaussian prime angles of $p,q$, each in $(0,\pi/4)$. The two unordered representation angles of $N$ reduced into $(0,\pi/4)$ are
+\[
+\theta := \alpha - \beta \qquad\text{and}\qquad \phi := \min(\alpha+\beta,\,\pi/2-\alpha-\beta),
+\]
+satisfying $0<\theta<\phi<\pi/4$ (since $p\neq q$), so $\pi_N$ chooses the angle $\theta$ representation. When we adjoin a third distinct split prime $r$ of first-octant angle $t\in(0,\pi/4)$, the four representation angles of $Nr$ modulo $\pi/2$ are $|\theta\pm t|$ and $|\phi\pm t|$ (reduced to $[0,\pi/4]$). Since $0<\theta<\phi<\pi/4$ and $t\in(0,\pi/4)$, the minimum over all four is $\min(|t-\theta|,|t-\phi|)$, which switches from the $\theta$-branch to the $\phi$-branch precisely when
+\begin{equation}\label{eq:t-star}
+t > t_* := \frac{\theta+\phi}{2} = \begin{cases} \alpha, & \alpha+\beta\le\pi/4,\\ \pi/4-\beta, & \alpha+\beta>\pi/4.\end{cases}
+\end{equation}
+To test whether a known auxiliary split prime $r$ lies below or above $t_*$, sample a uniform unit $y\in\Z_N^*$ with Jacobi symbol $J(y)=(y/N)=+1$, lift it by CRT to $y'\equiv y\pmod{N}$, $y'\equiv 1\pmod{r}$, and compare $H_N(y)$ against $H_{Nr}(y')$. Because $y'\equiv 1\pmod{r}$, the local quartic symbol at $r$ equals $+1$. Moreover, because $J(y)=+1$, we have $\chi_{4,N}(y)^2 = (y/N) = +1$, so $\chi_{4,N}(y)\in\{+1,-1\}$ is \emph{strictly real} for every Jacobi-positive unit $y$! Therefore:
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item On $J(y)=+1$, $\chi_{4,N}(y)=\overline{\chi_{4,N}(y)}$, so global conjugation leaves $H_N(y)=\chi_{4,N}(y)$ completely invariant!
+\item Before the switch ($t<t_*$), $\pi_{Nr}$ uses the same relative conjugation of $\pi_p,\pi_q$ as $\pi_N$ (up to global conjugation and associates), so $H_{Nr}(y')=\chi_{4,N}(y)=H_N(y)$ for $100\%$ of Jacobi-positive units $y$.
+\item After the switch ($t>t_*$), $\pi_{Nr}$ conjugates exactly one of $\pi_p,\pi_q$ relative to $\pi_N$. Multiplying $\chi_q(y)$ by $\chi_q(y)^2=(y/q)$ multiplies the product by $(y/q)\in\{+1,-1\}$, which equals $-1$ on exactly half of all Jacobi-positive units $y$ (those with $(y/p)=(y/q)=-1$). Thus $H_{Nr}(y')\neq H_N(y)$ with exact probability $1/2$!
+\end{itemize}
+Testing $O(n)$ independent Jacobi-positive samples identifies the side of $t_*$ with error $2^{-\Omega(n)}$. Maintaining a slope bracket $z_*=\tan t_*\in(\mathrm{lo},\mathrm{hi})\subseteq(0,1)$ and sampling an auxiliary Gaussian prime $r=u^2+v^2$ whose slope $v/u$ lies in the middle third of $(\mathrm{lo},\mathrm{hi})$ shrinks the interval width by a factor $\le 2/3$ per step. By Stucky's narrow-sector Gaussian prime theorem~\cite{stucky20} (Theorem~1.1), lattice sampling in the middle third finds a prime of polynomial bit length in expected polynomial time down to width $1/(8N)$. By~\eqref{eq:t-star}, the hidden slope is either $z_*=b/a$ (when $t_*=\alpha$) or $z_*=\tan(\pi/4-\beta)=(a-b)/(a+b)$ (when $t_*=\pi/4-\beta$) for the Gaussian coordinates $(a,b)$ of one prime factor of $N$, so its reduced denominator is at most $a+b<\sqrt{2N}$. Once $\mathrm{hi}-\mathrm{lo}<1/(8N)$, the midpoint lies within $1/(16N)<1/(2(\sqrt{2N})^2)$ of $z_*$, so Legendre's continued-fraction theorem recovers $z_*=u/v$ as a convergent; then $u^2+v^2$ equals either $a^2+b^2\in\{p,q\}$ or $(a-b)^2+(a+b)^2=2(a^2+b^2)\in\{2p,2q\}$, whence $\gcd(u^2+v^2,N)\in\{p,q\}$ factors $N$.
+
+Conversely, a bounded-error splitter for split semiprimes recovers $\{p,q\}$ from $N$ (with $r$ already given) and evaluates $L_{H_4}^{\mathrm{probe}}$ in $\BPP$.
+
+For~(2), every signed angle sum $\sum_{i=1}^t \epsilon_i \arg(\pi_i)$ lies within $t\cdot \delta/(10t)=\delta/10$ of $\delta\sum_{i=1}^t \epsilon_i w_i$, and all sums lie in $(-0.14,0.14)\subset(-\pi/4,\pi/4)$, so no quadrant wrap-around occurs. If a partition $\sum\epsilon_i w_i=0$ exists, $\min|\arg\pi_N|<\delta/10$; otherwise $|\sum\epsilon_i w_i|\ge 1$ forces $\min|\arg\pi_N|>\delta-\delta/10=9\delta/10$.
+\end{proof}
+
+\begin{remark}[Executable verification and live factoring]
+In \texttt{verify.py}, the switching-angle law~\eqref{eq:t-star} passes across $4{,}224/4{,}224$ distinct split-prime triples (reproducing exact Jacobi-positive agreements $24/24$ vs.\ $12/24$ for $N=65$ and $32/32$ vs.\ $16/32$ for $N=85$ at $r=37,41$), the black-box sign-oracle algorithm factors $10/10$ balanced semiprimes from $N=65$ up to $33$-bit $N=65537\cdot 65557=4{,}296{,}409{,}109$ (in $38$ auxiliary prime probes), and an explicit $\mathrm{PARTITION}$ witness separates $[3,4,7]$ ($\min|\arg|<\delta/10$) from $[3,4,8]$ ($\min|\arg|>9\delta/10$).
+\end{remark}
+
+\section{Explicit Scope and Non-Claims}
+
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Ordinary $\BPP$ versus $\BQP$ remains strictly open.} Every unconditional lower bound in Theorems~\ref{thm:rsr-ptf}--\ref{thm:ac0q} applies to restricted classical models (bounded-degree $\PTF$/approximating polynomials, $\AC^0_d$, De~Morgan and $B_2$ formulas, general branching programs below $\Omega(m^2/\log^2 m)$, fixed/syntactic read-$k$ and linear-query-time bounded-error branching programs, and $\AC^0[q_0]$)---not general $\mathrm{P}/\mathrm{poly}$ or $\BPP$.
+\item \textbf{Fixed-modulus vs.\ cross-modulus hardness.} Because polynomial advice can encode the factorization of any fixed modulus $N$, fixed-$N$ lower bounds cannot rule out polynomial-size unrestricted circuits. Theorem~\ref{thm:factoring}(1) proves equivalence with split-semiprime factoring specifically for the cross-modulus probe language $L_{H_4}^{\mathrm{probe}}(N,r,y)$; it does not prove an unconditional factoring lower bound or reduce factoring to fixed-$N$ queries.
+\item \textbf{Informal AI-assisted preprint status.} Proofs, exposition, and the pure-Python verification suite (\texttt{verify.py}) were developed with AI assistance. This package is not Lean-formalized and has not undergone external human peer review.
+\end{enumerate}
+
+\begin{thebibliography}{12}
+
+\bibitem{bssv03}
+P.~Beame, M.~Saks, X.~Sun, and E.~Vee,
+\emph{Time-space trade-off lower bounds for randomized computation of decision problems},
+J.\ ACM \textbf{50} (2003), no.~2, 154--195.
+
+\bibitem{boppana97}
+R.~B.~Boppana,
+\emph{The average sensitivity of bounded-depth circuits},
+Inf.\ Process.\ Lett.\ \textbf{63} (1997), no.~5, 257--261.
+
+\bibitem{brs93}
+A.~Borodin, A.~A.~Razborov, and R.~Smolensky,
+\emph{On lower bounds for read-$k$-times branching programs},
+Comput.\ Complexity \textbf{3} (1993), 1--18.
+
+\bibitem{forster02}
+J.~Forster,
+\emph{A linear lower bound on the unbounded error probabilistic communication complexity},
+J.\ Comput.\ Syst.\ Sci.\ \textbf{65} (2002), no.~4, 612--625.
+
+\bibitem{fuwan14}
+L.~Fu and D.~Wan,
+\emph{A class of incomplete character sums},
+Q.\ J.\ Math.\ \textbf{65} (2014), no.~4, 1195--1204, \href{https://arxiv.org/abs/1303.3650}{arXiv:1303.3650}.
+
+\bibitem{khrapchenko71}
+V.~M.~Khrapchenko,
+\emph{Complexity of the realization of a linear function in the class of $\Pi$-circuits},
+Mat.\ Zametki \textbf{9} (1971), 35--40.
+
+\bibitem{lmss07}
+N.~Linial, S.~Mendelson, G.~Schechtman, and A.~Shraibman,
+\emph{Complexity measures of sign matrices},
+Combinatorica \textbf{27} (2007), 439--463.
+
+\bibitem{neciporuk66}
+E.~I.~Ne\v{c}iporuk,
+\emph{A Boolean function},
+Sov.\ Math.\ Dokl.\ \textbf{7} (1966), 999--1000.
+
+\bibitem{proth1878}
+F.~Proth,
+\emph{Th\'eor\`emes sur les nombres premiers},
+C.\ R.\ Acad.\ Sci.\ Paris \textbf{87} (1878), 926.
+
+\bibitem{shor97}
+P.~W.~Shor,
+\emph{Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer},
+SIAM J.\ Comput.\ \textbf{26} (1997), no.~5, 1484--1509.
+
+\bibitem{smolensky87}
+R.~Smolensky,
+\emph{Algebraic methods in the theory of lower bounds for Boolean circuit complexity},
+in \emph{Proc.\ 19th Annual ACM Symposium on Theory of Computing (STOC)}, 1987, pp.~77--82.
+
+\bibitem{stucky20}
+J.~Stucky,
+\emph{Gaussian primes in narrow sectors},
+preprint (2020), \href{https://arxiv.org/abs/2008.11325}{arXiv:2008.11325}.
+
+\bibitem{tal17}
+A.~Tal,
+\emph{Tight bounds on the Fourier spectrum of $\AC^0$},
+in \emph{Proc.\ 32nd Computational Complexity Conference (CCC)}, LIPIcs \textbf{79}, 2017, pp.~15:1--15:31.
+
+\end{thebibliography}
+
+\end{document}
