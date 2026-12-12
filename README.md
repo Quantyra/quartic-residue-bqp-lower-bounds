@@ -1,6 +1,6 @@
 # Zero-Premise Binary-Carry U3, Branching-Program, Valid-Balanced-Semiprime AC0[q0], and Cross-Modulus Factoring Bounds for a Total Ordinary BQP Quartic-Residue Language
 
-**Author:** Daniel Fredriksen (Quantyra Inc., ORCID [0009-0002-9123-7435](https://orcid.org/0009-0002-9123-7435)) · [Manuscript](manuscript.pdf) · [LaTeX source](manuscript.tex) · [Prospective Lean plan](lean-certification-plan.md)
+**Author:** Daniel Fredriksen (Quantyra Inc., ORCID [0009-0002-9123-7435](https://orcid.org/0009-0002-9123-7435)) · [Manuscript](manuscript.pdf) · [LaTeX source](manuscript.tex) · [Prospective Lean plan](lean-certification-plan.md) · DOI: [10.5281/zenodo.25136198](https://doi.org/10.5281/zenodo.25136198)
 
 ## Summary
 
