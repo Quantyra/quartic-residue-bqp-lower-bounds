@@ -1,0 +1,127 @@
+{
+  "paper_slug": "quartic-residue-bqp-lower-bounds",
+  "paper_id": "P026",
+  "story_id": "S038",
+  "version": "0.9.0-draft",
+  "recorded_utc": "2026-12-12T20:47:46.905970+00:00",
+  "method": "Separate provider-native AI reviews on the exact final mathematical snapshot: AGY Gemini 4 Neon XHigh (execution, reproducibility, and packaging hygiene with live `python -u -B -W error verify.py` and isolated deterministic Tectonic rebuild), Anthropic Claude Sonnet 5.5 (line-by-line proofs and quantifiers; see transparent refusal disclosure for Fable 5.2 and Opus 5.5), and Grok 4.7 (adversarial scope and web-verified primary literature), following initial Codex `gpt-6.3-astra` Round-04 GO. Agent review is not human peer review, Lean certification, or global novelty certification.",
+  "reviewed_mathematical_snapshot_commit": "3b0e9f598bae0ef76c94fd6970faa335a1bb9b90",
+  "reviewed_source_files_sha256": {
+    ".gitattributes": "3131783d82f971e1a661deab7c0888410a6cdf225968b5a0989816e70a1878c6",
+    ".gitignore": "b2c0e0e54979e75cc2929ab14d3cd72c06cdd84c0f781455889a54f0fa8ac9c6",
+    ".zenodo.json": "18222ad68d63d7310e1cab6257e5a558f963c74815ce10688653ec95d65b681c",
+    "CITATION.cff": "b6f5660101883111b6516d55bafbcd5da588940145765405d9526806fd06b2d7",
+    "LICENSE": "02ebe535bd31a7e7010e24893e0de8e962a0949e190f8e2c16706116288629cc",
+    "README.md": "f4ae28ff9edbeced84cab489b3514193b6d3be303675037b10edf9d64d185e91",
+    "lean-certification-plan.md": "2dd6888794d0d0fa0f6db07a1af19c556cc897c9c36ebc40a4c9c3a386450b2d",
+    "manuscript.pdf": "a60af1c1b977005568663da5894fac4e3e87c84acc0383365a4f550493d5f3b3",
+    "manuscript.tex": "e4b1f9c8597fab0e8ccbae00fb3ea102546692eb913871010304f9b4f1b6b51c",
+    "verify.py": "ba92c7a0dc7372517233b9d89cc65b23f17333406895c31199aa83008570ad56"
+  },
+  "root_commit_binding": "Every reviewed mathematical, verification, PDF, and metadata file matches exact committed Git blob bytes at `reviewed_mathematical_snapshot_commit` and remains byte-for-byte unchanged after appending review evidence.",
+  "initial_draft_review_astra63": {
+    "model": "gpt-6.3-astra (Codex CLI)",
+    "final_round": "round-04",
+    "verdict": "GO",
+    "astra_go_commit": "bb871588f9db978f986e56e57f9a3a8267f28db1",
+    "archived_report_sha256": {
+      "astra63-draft-review.md": "28e57280a33a5cd7956d009e0281d9d068a4a6c57516b903b1f414012c3ad1a6",
+      "astra63-round-02.md": "a130889ca5b00a2fad3a04113cbdd89bd2665c8cbd08832a0c6f9bfe9ad57c1e",
+      "astra63-round-03.md": "8e6df5820396f693d1d02de42753e0651f3075b706f43a4490532384fa9fc383",
+      "astra63-round-04.md": "7941439e65c0e8b7ac64a0d3c12120372e000945678db1d750566958fa86f49f"
+    }
+  },
+  "reports": [
+    {
+      "role": "agy",
+      "round": "round-03",
+      "verdict": "GO",
+      "report": "reviews/agy-round-03.md",
+      "source_candidate_commit": "3b0e9f598bae0ef76c94fd6970faa335a1bb9b90",
+      "matches_final_mathematical_snapshot": true,
+      "configured_model": "gemini-4-neon-xhigh",
+      "native_reported_model_usage_keys": [],
+      "original_report_sha256": "9ebcdeab4fa42e918255471431b7e07d2b9d4f59889af9d790e8c7f242bb35b5",
+      "public_report_sha256": "b87200fd851856e6ec1f2eed771f483e32edb2985b816a3c0718c5ac975335eb",
+      "prompt_sha256": "090a09b8e665f9c67bfdc3e67aa0f7bfcbb7fc39b8e488ac3ae7df08f9fac437",
+      "exit_code": 0,
+      "start_utc": "2026-12-12T20:35:11Z",
+      "end_utc": "2026-12-12T20:38:54Z"
+    },
+    {
+      "role": "sonnet",
+      "round": "round-03",
+      "verdict": "GO-WITH-NOTES",
+      "report": "reviews/sonnet-round-03.md",
+      "source_candidate_commit": "3b0e9f598bae0ef76c94fd6970faa335a1bb9b90",
+      "matches_final_mathematical_snapshot": true,
+      "configured_model": "claude-sonnet-5-5 (alias: sonnet, effort=medium)",
+      "native_reported_model_usage_keys": [
+        "claude-sonnet-5-5"
+      ],
+      "original_report_sha256": "87785c017c383778c034445e65ff651cfb0159e607c6e29481807ab7bbf0b662",
+      "public_report_sha256": "81065ce361e24cf165c0ece09a4828f52fe7c199c3a21962b165b34da52daa65",
+      "prompt_sha256": "6d0d4fe392923256b42a1d9e8c9973d14836cbb2af23eca55ffd778040fb7f9f",
+      "exit_code": 0,
+      "start_utc": "2026-12-12T20:35:08.869549+00:00",
+      "end_utc": "2026-12-12T20:40:05.943551+00:00"
+    },
+    {
+      "role": "grok",
+      "round": "round-03",
+      "verdict": "GO-WITH-NOTES",
+      "report": "reviews/grok-round-03.md",
+      "source_candidate_commit": "3b0e9f598bae0ef76c94fd6970faa335a1bb9b90",
+      "matches_final_mathematical_snapshot": true,
+      "configured_model": "grok-4.7 (effort=medium)",
+      "native_reported_model_usage_keys": [
+        "grok-4.7-build"
+      ],
+      "original_report_sha256": "fc007102978330374541a6b35e4f46289aabaad48bcbd2926d48ba4dccc59e0c",
+      "public_report_sha256": "fe06a54a98847153f0b0d9be520d08b2bbacf3ce12943059d72b6300553e74d9",
+      "prompt_sha256": "d9175cad802ac21a645dd33f2c8f2f907bf0c2dc0a2fe6d0d175e65c871b11c3",
+      "exit_code": 0,
+      "start_utc": "2026-12-12T20:35:09.878697+00:00",
+      "end_utc": "2026-12-12T20:40:31.709952+00:00"
+    }
+  ],
+  "ordinary_BPP_vs_BQP": "STRICTLY_OPEN",
+  "formal_status": "Informal AI-assisted mathematical preprint with executable pure-Python checks; no Lean formalization or external human peer review.",
+  "clock": "Manuscript SOURCE_DATE_EPOCH=1797033600 corresponds to 2026-12-12T00:00:00Z.",
+  "lens1_model_selection_disclosure": {
+    "status": "ANTHROPIC_PROVIDER_NATIVE_SONNET_5_5_SUBSTITUTION",
+    "reason": "Automated Anthropic safeguard classifier triggered a false-positive `[cyber]` block on `claude-fable-5-2` (2 attempts) and `claude-opus-5-5` (1 attempt) due to the theoretical split-semiprime factoring equivalence in Theorem 5. Following Anthropic CLI guidance (\"change your model\"), Lens 1 was executed in full on Anthropic `claude-sonnet-5-5` across Rounds 01-03.",
+    "refusal_receipts": [
+      {
+        "configured_model": "claude-fable-5-2 (alias: fable)",
+        "native_reported_model_usage_keys": [
+          "claude-fable-5-2"
+        ],
+        "is_error": true,
+        "raw_receipt_sha256": "c249446ce3d951c2a35a3ec0ce3046ce1942c050598fc9c7cbe4465190fca84c",
+        "prompt_sha256": "c33011afc7a77e0bc8dac157ac7936711ffa4a10ee47165ddd7c24b2cb6f120c",
+        "summary": "Automated Anthropic safeguard refusal ([cyber] false-positive on theoretical split-semiprime factoring equivalence); per CLI guidance (\"change your model\"), Lens 1 ran on Anthropic Claude Sonnet 5.5 (`claude-sonnet-5-5`)."
+      },
+      {
+        "configured_model": "claude-fable-5-2 (alias: fable)",
+        "native_reported_model_usage_keys": [
+          "claude-fable-5-2"
+        ],
+        "is_error": true,
+        "raw_receipt_sha256": "feccc7c74a4685d878d77a450d841678afb506af45a0e2db614168972ac38e73",
+        "prompt_sha256": "9ef2abeb95575b463607acd366b6c61a5d87e3bea351ec1b5ff4025110074c8c",
+        "summary": "Automated Anthropic safeguard refusal ([cyber] false-positive on theoretical split-semiprime factoring equivalence); per CLI guidance (\"change your model\"), Lens 1 ran on Anthropic Claude Sonnet 5.5 (`claude-sonnet-5-5`)."
+      },
+      {
+        "configured_model": "claude-opus-5-5 (alias: opus)",
+        "native_reported_model_usage_keys": [
+          "claude-opus-5-5"
+        ],
+        "is_error": true,
+        "raw_receipt_sha256": "c5415393d6dd033b937805904804b7ce8f3447b2aff8f778c0612d2ed7b19db0",
+        "prompt_sha256": "9ef2abeb95575b463607acd366b6c61a5d87e3bea351ec1b5ff4025110074c8c",
+        "summary": "Automated Anthropic safeguard refusal ([cyber] false-positive on theoretical split-semiprime factoring equivalence); per CLI guidance (\"change your model\"), Lens 1 ran on Anthropic Claude Sonnet 5.5 (`claude-sonnet-5-5`)."
+      }
+    ]
+  }
+}
